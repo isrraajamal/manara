@@ -136,7 +136,9 @@ if (!db.materials) db.materials = [];
   };
   let changed = false;
   (db.students || []).forEach(st => { const m = OLD[st.email]; if (m && st.name === m[0] && /^555-01\d\d$/.test(st.phone || '')) { st.name = m[1]; st.phone = m[2]; st.email = m[3]; st.parent = m[4]; if (st.username === 'liam') st.username = 'ahmed'; changed = true; } });
-  if (db.teacher && db.teacher.name === 'Annette Black' && db.teacher.email === 'annette@example.com') { db.teacher.name = 'Mona Adel'; db.teacher.email = 'mona@example.com'; changed = true; }
+  if (db.teacher && db.teacher.email === 'test@manara.com' && ['Annette Black', 'Mona Adel'].includes(db.teacher.name)) { db.teacher.name = 'Israa Gamal'; changed = true; }
+  if (db.teacher && db.teacher.name === 'Annette Black') { db.teacher.name = 'Mona Adel'; db.teacher.email = db.teacher.email === 'annette@example.com' ? 'mona@example.com' : db.teacher.email; changed = true; }
+  if (false) { db.teacher.name = 'Mona Adel'; db.teacher.email = 'mona@example.com'; changed = true; }
   if (changed) { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { /* ignore */ } }
 })();
 if (!db.reports) db.reports = [];

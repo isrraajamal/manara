@@ -7,7 +7,7 @@ const SESSION_AT_LOAD = (() => { try { return JSON.parse(sessionStorage.getItem(
 const IS_DEMO = !!(SESSION_AT_LOAD && SESSION_AT_LOAD.demo);          // signed in with the demo account
 const DEMO_KEY = 'teachhub.demo.v1';
 const KEY = IS_DEMO ? DEMO_KEY : 'teachhub.v4'; // v4: grade-based classes
-const COLORS = ['pink', 'peach', 'lilac', 'mint'];
+const COLORS = ['pink', 'peach', 'lilac', 'mint', 'sky', 'lemon', 'coral', 'sage', 'mauve', 'aqua', 'sand', 'rose'];
 const GRADES = [...Array.from({ length: 12 }, (_, i) => 'Grade ' + (i + 1)), 'University', 'Adults'];
 const gradeBadge = g => /^Grade d+$/.test(g) ? g.split(' ')[1] : null;
 const gradeIcon = g => g === 'University' ? 'bi-building' : g === 'Adults' ? 'bi-person' : 'bi-mortarboard';
@@ -34,9 +34,29 @@ const idb = (() => {
   return { put: (id, b) => tx('readwrite', st => st.put(b, id)), get: id => tx('readonly', st => st.get(id)), del: id => tx('readwrite', st => st.delete(id)), clear: () => tx('readwrite', st => st.clear()) };
 })();
 
+async function ensureSampleFiles() {
+  if (!window.SAMPLE_PDF_B64 || typeof db === 'undefined') return;
+  for (const m of db.materials || []) for (const f of m.files || []) {
+    if (f.id !== 'sample-science-pdf' && f.id !== 'sample-science7-pdf') continue;
+    try {
+      if (await idb.get(f.id)) continue;
+      if (f.id === 'sample-science7-pdf') {
+        try { const r = await fetch('assets/703020012.pdf'); if (r.ok) { await idb.put(f.id, new Blob([await r.arrayBuffer()], { type: 'application/pdf' })); continue; } } catch { /* opened from a file:// folder: use the local script below */ }
+        if (!window.SAMPLE_SCI7_B64) await new Promise(r => { const sc = document.createElement('script'); sc.src = 'js/sample-science7.js'; sc.onload = sc.onerror = r; document.head.appendChild(sc); });
+        if (!window.SAMPLE_SCI7_B64) continue;
+        const bin7 = atob(window.SAMPLE_SCI7_B64), a7 = new Uint8Array(bin7.length); for (let i = 0; i < bin7.length; i++) a7[i] = bin7.charCodeAt(i);
+        await idb.put(f.id, new Blob([a7], { type: 'application/pdf' })); continue;
+      }
+      const bin = atob(window.SAMPLE_PDF_B64), arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      await idb.put(f.id, new Blob([arr], { type: 'application/pdf' }));
+    } catch { /* storage unavailable */ }
+  }
+}
+
 /* ---------- State ---------- */
 function seed() {
-  const c = { math: uid(), sci: uid(), eng: uid(), pia: uid() };
+  const c = { math: uid(), sci: uid(), eng: uid(), pia: uid(), sc2: uid() };
   const s = [uid(), uid(), uid(), uid(), uid(), uid()];
   const st = (id, name, grade, phone, email, parent) => ({ id, name, grade, phone, email, parent, notes: '', ...(name === 'Ahmed Mahmoud' ? { username: 'ahmed', demoPw: '1234' } : {}) });
   const sess = (course, off, time, dur, status, att) => ({ id: uid(), courseId: course, date: addDays(off), time, duration: dur, location: 'Online (Zoom)', notes: '', status, attendance: att || {} });
@@ -44,7 +64,7 @@ function seed() {
     teacher: { name: 'Mona Adel', email: 'mona@example.com', subject: 'Math', currency: 'EGP', instapay: 'isrraa.gamal', instapayLink: 'https://ipn.eg/S/isrraa.gamal/instapay', vodafone: '' },
     courses: [
       { id: c.math, title: 'Algebra', grade: 'Grade 10', price: 400, color: 'pink', students: [s[0], s[2]] },
-      { id: c.sci, title: 'Geometry', grade: 'Grade 8', price: 350, color: 'peach', students: [s[1]] },
+      { id: c.sc2, title: 'Science', grade: 'Grade 10', price: 450, color: 'mint', students: [s[0], s[2], s[3]] },
       { id: c.eng, title: 'Calculus', grade: 'Grade 12', price: 500, color: 'lilac', students: [s[3], s[4]] },
       { id: c.pia, title: 'Basic Math', grade: 'Grade 6', price: 300, color: 'mint', students: [s[5]] }
     ],
@@ -58,18 +78,23 @@ function seed() {
     ],
     sessions: [
       sess(c.math, -35, '16:00', 60, 'done', { [s[0]]: 'p', [s[1]]: 'p', [s[2]]: 'a' }),
-      sess(c.sci, -28, '17:30', 90, 'done', { [s[2]]: 'p', [s[3]]: 'p' }),
       sess(c.eng, -21, '10:00', 60, 'done', { [s[4]]: 'p', [s[5]]: 'p', [s[0]]: 'p' }),
       sess(c.pia, -14, '15:00', 45, 'done', { [s[1]]: 'p', [s[5]]: 'a' }),
       sess(c.math, -7, '16:00', 60, 'done', { [s[0]]: 'p', [s[1]]: 'p', [s[2]]: 'p' }),
-      sess(c.sci, -3, '17:30', 90, 'done', { [s[2]]: 'p', [s[3]]: 'p' }),
       sess(c.eng, 0, '10:00', 60, 'scheduled'),
       sess(c.math, 0, '16:00', 60, 'scheduled'),
       sess(c.pia, 1, '15:00', 45, 'scheduled'),
-      sess(c.sci, 3, '17:30', 90, 'scheduled'),
-      sess(c.math, 7, '16:00', 60, 'scheduled')
+      sess(c.math, 7, '16:00', 60, 'scheduled'),
+      sess(c.sc2, -9, '18:00', 60, 'done', { [s[0]]: 'p', [s[2]]: 'p', [s[3]]: 'a' }),
+      sess(c.sc2, 2, '18:00', 60, 'scheduled')
     ],
     materials: [
+      { id: uid(), title: 'General Science – Standard 7', courseId: c.sc2, updated: todayIso(), allowDownload: false,
+        files: [{ id: 'sample-science7-pdf', name: 'General Science - Standard 7.pdf', type: 'application/pdf', size: 10306369 }],
+        notes: "Goal: study the Standard 7 General Science textbook, chapter by chapter.\n\nChapters:\n- 1. The Living World: Adaptations and Classification\n- 2. Plants: Structure and Function\n- 3. Properties of Natural Resources\n- 4. Nutrition in Living Organisms\n- 5. Food Safety\n- 6. Measurement of Physical Quantities\n- 7. Motion, Force and Work\n- 8. Static Electricity\n- 9. Heat\n- 10. Disaster Management\n- 11. Cell Structure and Micro-organisms\n- 12. Muscular and Digestive Systems\n- 13. Changes: Physical and Chemical\n- 14. Elements, Compounds and Mixtures\n- 15. Materials we Use\n- 16. Natural Resources\n- 17. Effects of Light\n- 18. Sound: Production of Sound\n- 19. Properties of a Magnetic Field\n- 20. In the World of Stars\n\nHomework: read chapter 1 and complete the Exercise on page 9." },
+      { id: uid(), title: 'States of Matter', courseId: c.sc2, updated: todayIso(), allowDownload: true,
+        files: [{ id: 'sample-science-pdf', name: 'States of matter - worksheet.pdf', type: 'application/pdf', size: window.SAMPLE_PDF_B64 ? Math.floor(window.SAMPLE_PDF_B64.length * 0.75) : 113195 }],
+        notes: 'Goal: describe the three states of matter using the particle model.\n\n1. Look at the particle diagrams on page 2\n2. Match each state to its particle arrangement\n3. Explain melting, evaporating and condensing\n\nHomework: answer the 4 quick-check questions on page 3.' },
       { id: uid(), title: 'Solving linear equations', courseId: c.math, updated: todayIso(), files: [], notes: 'Goal: solve equations like 3x + 5 = 20.\n\n1. Move the numbers to one side\n2. Divide by the coefficient of x\n3. Check the answer by substituting\n\nHomework: exercises 1-10, page 42.' }
     ],
     reports: [],
@@ -84,6 +109,20 @@ let db;
 try { db = JSON.parse(localStorage.getItem(KEY)); } catch { db = null; }
 if (!db || !db.courses) { db = seed(); }
 if (!db.materials) db.materials = [];
+(function migrateSampleNames() {
+  const OLD = {
+    'liam@example.com': ['Liam Carter', 'Ahmed Mahmoud', '01001234567', 'ahmed@example.com', 'Mahmoud Abdelrahman'],
+    'emma@example.com': ['Emma Wilson', 'Mariam El-Sayed', '01112345678', 'mariam@example.com', 'Sayed Mostafa'],
+    'noah@example.com': ['Noah Davis', 'Youssef Ibrahim', '01223456789', 'youssef@example.com', 'Ibrahim Fathy'],
+    'olivia@example.com': ['Olivia Brown', 'Nourhan Ali', '01551234567', 'nourhan@example.com', 'Ali Soliman'],
+    'mia@example.com': ['Mia Johnson', 'Hoda Hassan', '01009876543', 'hoda@example.com', ''],
+    'lucas@example.com': ['Lucas Miller', 'Omar Khaled', '01234567890', 'omar@example.com', 'Khaled Nabil']
+  };
+  let changed = false;
+  (db.students || []).forEach(st => { const m = OLD[st.email]; if (m && st.name === m[0] && /^555-01\d\d$/.test(st.phone || '')) { st.name = m[1]; st.phone = m[2]; st.email = m[3]; st.parent = m[4]; if (st.username === 'liam') st.username = 'ahmed'; changed = true; } });
+  if (db.teacher && db.teacher.name === 'Annette Black' && db.teacher.email === 'annette@example.com') { db.teacher.name = 'Mona Adel'; db.teacher.email = 'mona@example.com'; changed = true; }
+  if (changed) { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { /* ignore */ } }
+})();
 if (!db.reports) db.reports = [];
 if (db.teacher.instapay === undefined) { db.teacher.instapay = 'isrraa.gamal'; db.teacher.instapayLink = 'https://ipn.eg/S/isrraa.gamal/instapay'; db.teacher.vodafone = db.teacher.vodafone || ''; } /* test account */
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch { /* storage unavailable */ } };
@@ -345,7 +384,7 @@ function coursesGrid(list) {
     return `
     <div class="ccard bg-${c.color}" role="button" tabindex="0" data-act="open-course" data-id="${c.id}" title="Open lessons, PDFs and images">
       <div class="top"><span class="cat"><span class="ico"><i class="bi ${gradeIcon(c.grade)}"></i></span>${esc(c.grade)}</span>
-        <span class="d-flex align-items-center gap-2"><span class="pill">${money(c.price)}/month</span><button type="button" class="mini" data-act="edit-course" data-id="${c.id}" title="Edit course"><i class="bi bi-pencil"></i></button></span></div>
+        <span class="d-flex align-items-center gap-2"><span class="pill">${money(c.price)}/month</span><button type="button" class="mini" data-act="edit-course" data-id="${c.id}" title="Edit course"><i class="bi bi-pencil"></i></button><button type="button" class="mini mini-del" data-act="del-course" data-id="${c.id}" title="Delete course"><i class="bi bi-trash"></i></button></span></div>
       <h3>${esc(c.title)}${c.group ? '<small class="grp">' + esc(c.group) + '</small>' : ''}</h3>
       <div class="foot"><span>${c.students.length} student${c.students.length === 1 ? '' : 's'} · ${n} lesson${n === 1 ? '' : 's'}</span>${stack(c.students)}</div>
     </div>`; }).join('')}</div>`;
@@ -447,7 +486,7 @@ views.library = () => {
   if (ui.libCourse !== 'all' && !course(ui.libCourse)) ui.libCourse = 'all';
   const list = db.materials.filter(m => ui.libCourse === 'all' || m.courseId === ui.libCourse).sort((a, b) => (b.updated || '').localeCompare(a.updated || ''));
   return `
-  <div class="page-head"><h1 class="hero">Lessons<br>library</h1><button class="btn-pill" data-act="add-lesson"><i class="bi bi-plus-lg"></i> New lesson</button></div>
+  <div class="page-head"><h1 class="hero">Lessons library</h1><button class="btn-pill" data-act="add-lesson"><i class="bi bi-plus-lg"></i> New lesson</button></div>
   <div class="chips mb-3"><button class="chip ${ui.libCourse === 'all' ? 'active' : ''}" data-act="lib-filter" data-id="all"><span class="ci"><i class="bi bi-grid"></i></span>All</button>
   ${db.courses.map(c => `<button class="chip ${ui.libCourse === c.id ? 'active' : ''}" data-act="lib-filter" data-id="${c.id}"><span class="ci"><i class="bi ${gradeIcon(c.grade)}"></i></span>${esc(cname(c))} · ${esc(c.grade)}</button>`).join('')}</div>
   ${list.length ? `<div class="grid-cards">${list.map(m => { const c = course(m.courseId); const nPdf = m.files.filter(f => f.type === 'application/pdf').length, nImg = m.files.length - nPdf; return `
@@ -698,6 +737,16 @@ function deleteLesson(id) {
   save(); render(); toast('Lesson deleted');
 }
 
+function deleteCourse(id) {
+  const c = course(id); if (!c) return;
+  const nl = db.materials.filter(m => m.courseId === id).length, ns = db.sessions.filter(x => x.courseId === id).length;
+  if (!confirm('Delete the course "' + c.title + '"' + (nl || ns ? ' with its ' + (nl ? nl + ' lesson' + (nl === 1 ? '' : 's') : '') + (nl && ns ? ' and ' : '') + (ns ? ns + ' scheduled session' + (ns === 1 ? '' : 's') : '') : '') + '? Students are not deleted. This cannot be undone.')) return;
+  db.materials.filter(m => m.courseId === id).forEach(m => m.files.forEach(f => idb.del(f.id).catch(() => {})));
+  db.materials = db.materials.filter(m => m.courseId !== id); db.sessions = db.sessions.filter(x => x.courseId !== id); db.courses = db.courses.filter(x => x.id !== id);
+  if (ui.libCourse === id) ui.libCourse = 'all';
+  save(); render(); toast('Course deleted');
+}
+
 function lessonEditor(id) {
   if (!db.courses.length) { toast('Create a course first'); return; }
   const m = id ? db.materials.find(x => x.id === id) : { title: '', courseId: course(ui.libCourse) ? ui.libCourse : db.courses[0].id, notes: '', files: [] };
@@ -928,6 +977,35 @@ function updateChrome() {
   $('.pr-item.active', $('#prList'))?.scrollIntoView({ block: 'nearest' });
   const pi = $('#pgIn'); if (pi && it?.kind === 'page' && document.activeElement !== pi) pi.value = it.num;
 }
+/* Turns plain lesson notes into a designed slide: Goal / Homework cards, numbered steps, bullets, headings. */
+function renderNotes(text, color, title) {
+  const lines = String(text).replace(/\r/g, '').split('\n'), blocks = [];
+  let steps = null, bullets = null;
+  const flush = () => { if (steps) { blocks.push({ t: 'steps', items: steps }); steps = null; } if (bullets) { blocks.push({ t: 'bullets', items: bullets }); bullets = null; } };
+  lines.forEach(raw => {
+    const l = raw.trim(); let m;
+    if (!l) { flush(); return; }
+    if ((m = l.match(/^(goals?|objectives?|aim)\s*:\s*(.*)$/i)) || (m = l.match(/^(الهدف|الأهداف)\s*:\s*(.*)$/))) { flush(); blocks.push({ t: 'goal', text: m[2].charAt(0).toUpperCase() + m[2].slice(1) }); }
+    else if ((m = l.match(/^(homework|assignment|hw|task)\s*:\s*(.*)$/i)) || (m = l.match(/^(الواجب|واجب)\s*:\s*(.*)$/))) { flush(); blocks.push({ t: 'hw', text: m[2].charAt(0).toUpperCase() + m[2].slice(1) }); }
+    else if ((m = l.match(/^(\d+)[.)]\s+(.*)$/))) { if (bullets) flush(); (steps = steps || []).push({ n: m[1], text: m[2] }); }
+    else if ((m = l.match(/^[-•*]\s+(.*)$/))) { if (steps) flush(); (bullets = bullets || []).push(m[1]); }
+    else if (/^[^.!?؟]{2,60}:$/.test(l)) { flush(); blocks.push({ t: 'h', text: l.replace(/:$/, '') }); }
+    else { flush(); blocks.push({ t: 'p', text: l }); }
+  });
+  flush();
+  let i = 1;
+  const at = () => ' style="--i:' + (i++) + '"';
+  const html = blocks.map(b => {
+    if (b.t === 'goal') return '<div class="nt-card goal"' + at() + '><span class="nt-ico"><i class="bi bi-bullseye"></i></span><div><small>Goal</small><p dir="auto">' + esc(b.text) + '</p></div></div>';
+    if (b.t === 'hw') return '<div class="nt-card hw"' + at() + '><span class="nt-ico"><i class="bi bi-journal-check"></i></span><div><small>Homework</small><p dir="auto">' + esc(b.text) + '</p></div></div>';
+    if (b.t === 'steps') return '<ol class="nt-steps"' + at() + '>' + b.items.map(x => '<li><span class="nt-num">' + esc(x.n) + '</span><p dir="auto">' + esc(x.text) + '</p></li>').join('') + '</ol>';
+    if (b.t === 'bullets') return '<ul class="nt-bullets"' + at() + '>' + b.items.map(x => '<li dir="auto">' + esc(x) + '</li>').join('') + '</ul>';
+    if (b.t === 'h') return '<h3 class="nt-h"' + at() + ' dir="auto">' + esc(b.text) + '</h3>';
+    return '<p class="nt-p"' + at() + ' dir="auto">' + esc(b.text) + '</p>';
+  }).join('');
+  return '<div class="nt" style="--nc:var(--' + color + '-d);--nb:var(--' + color + ')"><div class="nt-head"><span class="nt-chip"><i class="bi bi-journal-text"></i> Lesson notes</span><h2 class="nt-title" dir="auto">' + esc(title || '') + '</h2></div>' + html + '</div>';
+}
+
 function drawPresenter() {
   const it = pr.items[pr.i], st = $('#prStage'); updateChrome();
   if (it?.kind === 'page') {
@@ -939,7 +1017,7 @@ function drawPresenter() {
     st.innerHTML = '<div class="pr-msg"><i class="bi bi-folder2-open"></i>This lesson has no notes or files yet.' + (isStudent() ? '' : '<br><button class="btn-pill mt-3" id="prEdit">Add content</button>') + '</div>';
     const eb = $('#prEdit'); if (eb) eb.onclick = () => { const id = pr.m.id; closePresenter(); lessonEditor(id); };
   }
-  else if (it.kind === 'notes') st.innerHTML = '<div class="pr-notes">' + esc(it.text) + '</div>';
+  else if (it.kind === 'notes') st.innerHTML = renderNotes(it.text, course(pr.m.courseId)?.color || 'lilac', pr.m.title);
   else if (it.kind === 'pdf') st.innerHTML = '<iframe class="pr-pdf" src="' + it.url + '#view=FitH" title="' + esc(it.name) + '"></iframe>';
   else if (it.kind === 'img') {
     st.innerHTML = '<div class="pr-img ' + (pr.zoom ? 'zoom' : '') + '"><img src="' + it.url + '" alt="' + esc(it.name) + '" title="Click to zoom"></div>' + pillHtml('img');
@@ -1147,6 +1225,7 @@ document.addEventListener('click', e => {
   switch (d.act) {
     case 'add-course': courseForm(); break;
     case 'edit-course': courseForm(d.id); break;
+    case 'del-course': deleteCourse(d.id); break;
     case 'add-student': studentForm(); break;
     case 'edit-student': studentForm(d.id); break;
     case 'add-session': sessionForm(null, d.date); break;
@@ -1196,7 +1275,7 @@ document.addEventListener('click', e => {
       a.download = `manara-backup-${todayIso()}.json`; a.click(); URL.revokeObjectURL(a.href); toast('Backup file saved'); break;
     }
     case 'export-xls': exportExcel(); break;
-    case 'reset': if (confirm('Replace all data with the demo data?')) { { const keep = db.teacher; db = seed(); db.teacher = keep; } finalizeSeed(); idb.clear().catch(() => {}); save(); render(); toast('Sample data restored'); } break;
+    case 'reset': if (confirm('Replace all data with the demo data?')) { { const keep = db.teacher; db = seed(); db.teacher = keep; } finalizeSeed(); idb.clear().catch(() => {}).then(ensureSampleFiles); save(); render(); toast('Sample data restored'); } break;
     case 'clear': if (confirm('Delete ALL students, courses, lessons and payments?')) { db = { teacher: db.teacher, courses: [], students: [], sessions: [], payments: [], materials: [], reports: [] }; idb.clear().catch(() => {}); save(); render(); toast('All data cleared'); } break;
   }
 });
@@ -1230,6 +1309,7 @@ async function finalizeSeed() {
 /* Built-in demo teacher login. It works on any device and opens a separate demo workspace (own sample data and files),
    so it can never open a real teacher's data. Remove this before going live. */
 const DEMO_LOGIN = { email: 'test@manara.com', password: '123456' };
+const DEMO_TEACHER_NAME = 'Israa Gamal', DEMO_VERSION = 4;
 const auth = { role: 'teacher', mode: null, fails: 0, lockUntil: 0 };
 const authSetup = () => auth.role === 'teacher' && !db.teacher.passHash && auth.mode !== 'login';
 function showAuth() {
@@ -1278,8 +1358,10 @@ $('#authForm').onsubmit = async e => {
   }
   if (auth.role === 'teacher' && !IS_DEMO && f.elements.email.value.trim().toLowerCase() === DEMO_LOGIN.email && pw === DEMO_LOGIN.password) {
     try {
-      if (!localStorage.getItem(DEMO_KEY)) {
-        const d = seed(); d.teacher.email = DEMO_LOGIN.email; d.teacher.salt = newSalt(); d.teacher.passHash = await hashPw(pw, d.teacher.salt);
+      let have = null; try { have = JSON.parse(localStorage.getItem(DEMO_KEY)); } catch { have = null; }
+      if (!have || have.demoVersion !== DEMO_VERSION) {
+        const d = seed(); d.demoVersion = DEMO_VERSION; d.teacher.name = DEMO_TEACHER_NAME; d.teacher.email = DEMO_LOGIN.email;
+        d.teacher.salt = newSalt(); d.teacher.passHash = await hashPw(pw, d.teacher.salt);
         localStorage.setItem(DEMO_KEY, JSON.stringify(d));
       }
       sessionStorage.setItem('teachhub.session', JSON.stringify({ role: 'teacher', demo: true }));
@@ -1382,7 +1464,7 @@ const studentViews = {
   home() {
     const up = myUpcoming().slice(0, 3), cs = myCourses(), mats = myMaterials().slice(0, 3);
     const dueNow = Math.max(0, balance(session.id)), stNow = payState(session.id);
-    return `<h1 class="hero">Hello, ${esc(me().name.split(' ')[0])}<br>welcome back</h1>
+    return `<h1 class="hero">Hello, ${esc(me().name.split(' ')[0])}, welcome back</h1>
     ${dueNow > 0.005 ? `<div class="pay-alert"><i class="bi bi-exclamation-triangle-fill"></i><div><b>${stNow.k === 'partial' ? 'Part of your fees is still unpaid' : 'You have fees to pay'}</b><span>${money(dueNow)} is due. You can pay all of it or just a part.</span></div><button class="btn-pill btn-sm" data-view="payments">Pay now</button></div>` : ''}
     <div class="section-label"><span>Next lessons</span></div>
     ${up.length ? up.map(lessonRowS).join('') : '<div class="empty"><i class="bi bi-calendar-check"></i>No upcoming lessons right now.</div>'}
@@ -1400,7 +1482,7 @@ const studentViews = {
   library() {
     const cs = myCourses(); if (ui.libCourse !== 'all' && !cs.some(c => c.id === ui.libCourse)) ui.libCourse = 'all';
     const list = myMaterials().filter(m => ui.libCourse === 'all' || m.courseId === ui.libCourse);
-    return `<div class="page-head"><h1 class="hero">Lesson<br>materials</h1></div>
+    return `<div class="page-head"><h1 class="hero">Lesson materials</h1></div>
     <div class="chips mb-3"><button class="chip ${ui.libCourse === 'all' ? 'active' : ''}" data-act="lib-filter" data-id="all"><span class="ci"><i class="bi bi-grid"></i></span>All</button>
     ${cs.map(c => `<button class="chip ${ui.libCourse === c.id ? 'active' : ''}" data-act="lib-filter" data-id="${c.id}"><span class="ci"><i class="bi ${gradeIcon(c.grade)}"></i></span>${esc(cname(c))}</button>`).join('')}</div>
     ${list.length ? `<div class="grid-cards">${list.map(materialCardS).join('')}</div>` : '<div class="empty"><i class="bi bi-folder2-open"></i>No materials yet.</div>'}`;
@@ -1448,6 +1530,7 @@ function renderStudentPanel() {
 /* ---------- Boot ---------- */
 (async () => {
   await finalizeSeed();
+  await ensureSampleFiles();
   if (isStudent() && !(me() && me().passHash)) session = null;
   if (session?.role === 'teacher' && !db.teacher.passHash) session = null;
   const fromHash = location.hash.slice(1), openId = fromHash.startsWith('present/') ? fromHash.slice(8) : null; if (fromHash) ui.view = openId ? 'library' : fromHash;

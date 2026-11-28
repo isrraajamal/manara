@@ -1,0 +1,17 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# backups and temp files
+*.bak
+*.tmp
+*.log
+teachhub-backup-*.json
+manara-backup-*.json
+
+# dependencies / build output (none today)
+node_modules/
+dist/

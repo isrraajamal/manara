@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manara – Private Tutor Manager</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo/manara-favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/logo/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/logo/apple-touch-icon.png">
+  <meta property="og:title" content="Manara – Private Tutor Manager">
+  <meta property="og:description" content="Manage students, lessons, schedule and payments in one calm place.">
+  <meta property="og:image" content="assets/logo/og-image.png">
+  <meta name="theme-color" content="#faf6f3">
+  <meta name="description" content="Manara – manage students, lessons, schedule and payments for private tutors.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <script src="js/i18n.js"></script>
+  <script>document.write('<link rel="stylesheet" href="css/bootstrap' + (window.I18N.isAr ? '.rtl' : '') + '.min.css">');</script>
+  <link rel="stylesheet" href="css/bootstrap-icons.css">
+  <link rel="stylesheet" href="css/owl.carousel.min.css">
+  <link rel="stylesheet" href="css/style.css?v=280">
+</head>
+<body class="logged-out">
+  <div class="app">
+
+    <!-- Sidebar -->
+    <nav class="sidebar" aria-label="Main navigation">
+      <div class="side-top">
+        <div class="logo" title="Manara"><img src="assets/favicon.svg" alt="Manara" width="40" height="40"></div>
+      </div>
+      <div class="side-mid">
+        <button class="nav-btn" data-view="home" title="Home"><i class="bi bi-house-door"></i><i class="bi bi-house-door-fill on"></i><span class="nav-label">Home</span></button>
+        <button class="nav-btn" data-view="schedule" title="Schedule"><i class="bi bi-calendar3"></i><i class="bi bi-calendar3-fill on"></i><span class="nav-label">Schedule</span></button>
+        <button class="nav-btn t-only" data-view="courses" title="Courses"><i class="bi bi-book"></i><i class="bi bi-book-fill on"></i><span class="nav-label">Courses</span></button>
+        <button class="nav-btn" data-view="library" title="Lessons"><i class="bi bi-folder2-open"></i><i class="bi bi-folder-fill on"></i><span class="nav-label">Lessons</span></button>
+        <button class="nav-btn t-only" data-view="students" title="Students"><i class="bi bi-people"></i><i class="bi bi-people-fill on"></i><span class="nav-label">Students</span></button>
+        <button class="nav-btn" data-view="payments" title="Payments"><i class="bi bi-wallet2"></i><i class="bi bi-wallet-fill on"></i><span class="nav-label">Payments</span><span class="dot" id="dueDot" hidden></span></button>
+      </div>
+      <button class="nav-btn more-btn" data-act="more" title="More"><i class="bi bi-three-dots"></i><i class="bi bi-three-dots on"></i><span class="nav-label">More</span></button>
+      <div class="side-bottom">
+        <button class="nav-btn" data-view="settings" title="Settings"><i class="bi bi-gear"></i><i class="bi bi-gear-fill on"></i><span class="nav-label">Settings</span></button>
+        <div class="avatar avatar-lg" id="sideAvatar" title="Your account"></div>
+        <button class="logout-btn" data-act="logout" title="Log out"><i class="bi bi-box-arrow-right"></i></button>
+      </div>
+    </nav>
+
+    <!-- Main -->
+    <main class="main" id="view"></main>
+
+    <!-- Right panel -->
+    <aside class="panel" id="panel"></aside>
+  </div>
+
+  <!-- Phone "More" menu -->
+  <div class="more-menu" id="moreMenu">
+    <button type="button" class="t-only" data-view="courses"><i class="bi bi-book"></i> Courses</button>
+    <button type="button" data-view="settings"><i class="bi bi-gear"></i> Settings</button>
+    <button type="button" data-act="logout"><i class="bi bi-box-arrow-right"></i> Log out</button>
+  </div>
+
+  <!-- Login -->
+  <div class="auth" id="auth" hidden>
+    <section class="auth-main">
+      <div class="auth-brand"><img class="brand-logo" id="brandLogo" src="assets/logo/manara-logo.svg" alt="Manara" height="60"><button type="button" class="lang-toggle" id="langToggle"></button></div>
+      <h1 class="hero">Teach with<br>confidence</h1>
+      <p class="auth-lead">Lessons, students, schedule and payments, all in one calm place.</p>
+      <div class="auth-cards">
+        <div class="ccard static bg-pink"><div class="top"><span class="cat"><span class="ico"><i class="bi bi-calendar3"></i></span>Schedule</span></div><h3>Plan every lesson</h3></div>
+        <div class="ccard static bg-peach"><div class="top"><span class="cat"><span class="ico"><i class="bi bi-people"></i></span>Students</span></div><h3>Track attendance</h3></div>
+        <div class="ccard static bg-lilac"><div class="top"><span class="cat"><span class="ico"><i class="bi bi-folder2-open"></i></span>Materials</span></div><h3>Explain from PDFs &amp; images</h3></div>
+        <div class="ccard static bg-mint"><div class="top"><span class="cat"><span class="ico"><i class="bi bi-cash-coin"></i></span>Payments</span></div><h3>Know who has paid</h3></div>
+      </div>
+    </section>
+    <aside class="auth-panel">
+      <div class="auth-box">
+        <div class="auth-tabs" id="authTabs">
+          <button type="button" data-role="teacher" class="on"><span class="ci"><i class="bi bi-person-workspace"></i></span>Teacher</button>
+          <button type="button" data-role="student"><span class="ci"><i class="bi bi-mortarboard"></i></span>Student</button>
+        </div>
+        <h2 id="authTitle">Welcome</h2>
+        <p class="auth-sub" id="authSub"></p>
+        <form id="authForm" novalidate>
+          <div id="authFields"></div>
+          <div class="auth-err" id="authErr" hidden></div>
+          <button class="btn-pill w-100 justify-content-center py-3" id="authBtn">Log in</button>
+        </form>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Presenter -->
+  <div class="presenter" id="presenter" hidden>
+    <div class="pr-bar">
+      <button class="icon-btn" id="prClose" title="Close (Esc)"><i class="bi bi-x-lg"></i></button>
+      <div class="pr-head"><b id="prTitle"></b><small id="prSub"></small></div>
+      <div class="pr-ctrl">
+        <button class="icon-btn" id="prPrev" title="Previous"><i class="bi bi-chevron-left"></i></button>
+        <span id="prCount"></span>
+        <button class="icon-btn" id="prNext" title="Next"><i class="bi bi-chevron-right"></i></button>
+        <button class="icon-btn" id="prThumbs" title="Pages"><i class="bi bi-grid"></i></button>
+        <button class="icon-btn" id="prFull" title="Full screen"><i class="bi bi-fullscreen"></i></button>
+        <button class="icon-btn" id="prEditBtn" title="Edit lesson"><i class="bi bi-pencil"></i></button>
+        <button class="icon-btn" id="prDelBtn" title="Delete lesson"><i class="bi bi-trash"></i></button>
+      </div>
+    </div>
+    <div class="pr-body"><aside class="pr-list" id="prList"></aside><section class="pr-stage" id="prStage"></section></div>
+  </div>
+
+  <!-- Generic modal -->
+  <div class="modal fade" id="appModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <form id="modalForm" novalidate>
+          <div class="modal-header border-0 pb-0">
+            <h5 class="modal-title" id="modalTitle"></h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body" id="modalBody"></div>
+          <div class="modal-footer border-0 pt-0" id="modalFooter"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="toast" class="toast align-items-center text-bg-dark border-0" role="status">
+      <div class="d-flex"><div class="toast-body" id="toastMsg"></div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="js/jquery.min.js"></script>
+  <script src="js/owl.carousel.min.js"></script>
+  <script src="js/bootstrap.bundle.min.js"></script>
+  <script src="js/i18n-ar.js"></script>
+  <script src="js/main.js?v=280"></script>
+</body>
+</html>

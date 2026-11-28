@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Manara">
+  <defs>
+    <radialGradient id="mf-bg" cx="100" cy="50" r="130" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#34304a"/><stop offset=".6" stop-color="#171320"/><stop offset="1" stop-color="#0e0c0d"/></radialGradient>
+    <radialGradient id="mf-lamp" cx="100" cy="50" r="45" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fffbe9"/><stop offset=".45" stop-color="#bdf0d8"/><stop offset="1" stop-color="#bdf0d8" stop-opacity="0"/></radialGradient>
+  <clipPath id="mf-clip"><rect width="200" height="200" rx="46"/></clipPath></defs>
+  <rect width="200" height="200" rx="46" fill="url(#mf-bg)"/>
+  <g clip-path="url(#mf-clip)"><path d="M100 50L200 14V120z" fill="#bdf0d8" fill-opacity=".14"/><path d="M100 50L0 14V120z" fill="#bdf0d8" fill-opacity=".14"/></g>
+  <circle cx="100" cy="50" r="43" fill="url(#mf-lamp)" opacity=".75"/>
+  <circle cx="100" cy="50" r="31" fill="none" stroke="#bdf0d8" stroke-opacity=".7" stroke-width="8"/>
+  <circle cx="100" cy="50" r="17" fill="#fffdf2"/>
+  <rect x="38" y="150" width="124" height="28" rx="11.666666666666668" fill="#f2c4c4"/><rect x="52" y="118" width="96" height="28" rx="11.666666666666668" fill="#f9dfc0"/><rect x="66" y="86" width="68" height="28" rx="11.666666666666668" fill="#d3d0fb"/></svg>

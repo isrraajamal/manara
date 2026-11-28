@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Manara">
+  <defs>
+    <radialGradient id="mi-bg" cx="100" cy="42" r="130" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#34304a"/><stop offset=".6" stop-color="#171320"/><stop offset="1" stop-color="#0e0c0d"/></radialGradient>
+    <radialGradient id="mi-lamp" cx="100" cy="42" r="39" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fffbe9"/><stop offset=".45" stop-color="#bdf0d8"/><stop offset="1" stop-color="#bdf0d8" stop-opacity="0"/></radialGradient>
+  <clipPath id="mi-clip"><rect width="200" height="200" rx="46"/></clipPath></defs>
+  <rect width="200" height="200" rx="46" fill="url(#mi-bg)"/>
+  <g clip-path="url(#mi-clip)"><path d="M100 42L200 6V112z" fill="#bdf0d8" fill-opacity=".14"/><path d="M100 42L0 6V112z" fill="#bdf0d8" fill-opacity=".14"/></g>
+  <circle cx="100" cy="42" r="37" fill="url(#mi-lamp)" opacity=".75"/>
+  <circle cx="100" cy="42" r="25" fill="none" stroke="#bdf0d8" stroke-opacity=".7" stroke-width="6"/>
+  <circle cx="100" cy="42" r="13" fill="#fffdf2"/>
+  <rect x="36" y="154" width="128" height="22" rx="9.166666666666668" fill="#f2c4c4"/><rect x="49" y="126" width="102" height="22" rx="9.166666666666668" fill="#f9dfc0"/><rect x="62" y="98" width="76" height="22" rx="9.166666666666668" fill="#d3d0fb"/><rect x="75" y="70" width="50" height="22" rx="9.166666666666668" fill="#bdf0d8"/><rect x="46" y="159" width="35.84" height="3.5" rx="1.75" fill="#fff" fill-opacity=".5"/><rect x="59" y="131" width="28.560000000000002" height="3.5" rx="1.75" fill="#fff" fill-opacity=".5"/><rect x="72" y="103" width="21.28" height="3.5" rx="1.75" fill="#fff" fill-opacity=".5"/><rect x="85" y="75" width="14.000000000000002" height="3.5" rx="1.75" fill="#fff" fill-opacity=".5"/></svg>

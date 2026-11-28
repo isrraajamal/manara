@@ -1044,3 +1044,4 @@ html[dir="rtl"] .nt-steps li{padding:10px 10px 10px 18px}
   .table>:not(:first-child),.table>tbody{border-top:0 !important}
   .table{border-collapse:separate;border-color:transparent}
 }
+.table td .d-inline-flex{justify-content:flex-end}

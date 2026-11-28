@@ -86,6 +86,13 @@ function seed() {
       sess(c.sc2, 2, '18:00', 60, 'scheduled')
     ],
     materials: [
+      { id: uid(), title: "Quadratic equations", courseId: c.math, updated: todayIso(), files: [], notes: "Goal: solve equations of the form ax² + bx + c = 0.\n\n1. Write the equation in standard form\n2. Try to factorise it\n3. If it does not factorise, use the formula x = (−b ± √(b² − 4ac)) / 2a\n4. Check each answer by substituting it back\n\nHomework: solve x² − 5x + 6 = 0 and 2x² + 3x − 2 = 0." },
+      { id: uid(), title: "Factorising expressions", courseId: c.math, updated: todayIso(), files: [], notes: "Goal: write an algebraic expression as a product of simpler factors.\n\n1. Take out the highest common factor\n2. Look for a difference of two squares: a² − b² = (a − b)(a + b)\n3. For x² + bx + c, find two numbers that multiply to c and add to b\n\nHomework: factorise x² + 7x + 12 and 9y² − 25." },
+      { id: uid(), title: "Introduction to limits", courseId: c.eng, updated: todayIso(), files: [], notes: "Goal: understand what it means for f(x) to approach a value.\n\n1. Make a table of f(x) for x getting closer to the point\n2. Approach from the left and from the right\n3. If both sides agree, that is the limit\n4. Use substitution when the function is continuous\n\nHomework: find the limit of (x² − 1)/(x − 1) as x → 1." },
+      { id: uid(), title: "Derivatives: the power rule", courseId: c.eng, updated: todayIso(), files: [], notes: "Goal: differentiate polynomial functions quickly.\n\n1. The derivative measures the rate of change\n2. Power rule: d/dx xⁿ = n·xⁿ⁻¹\n3. Differentiate each term separately\n4. A constant has derivative 0\n\nHomework: differentiate 3x⁴ − 2x² + 5x − 7." },
+      { id: uid(), title: "Fractions: adding and subtracting", courseId: c.pia, updated: todayIso(), files: [], notes: "Goal: add and subtract fractions with different denominators.\n\n1. Find a common denominator\n2. Rewrite each fraction with it\n3. Add or subtract the numerators\n4. Simplify the answer\n\nHomework: 1/2 + 1/3, 3/4 − 1/6 and 2/5 + 1/10." },
+      { id: uid(), title: "Multiplication tables", courseId: c.pia, updated: todayIso(), files: [], notes: "Goal: remember the tables from 2 to 12 with confidence.\n\n- Practise one table a day\n- Use patterns: the 9 times table digits add up to 9\n- Double the 2 times table to get the 4 times table\n- Test yourself with a timer\n\nHomework: write the 7 and 8 times tables from memory." },
+      { id: uid(), title: "Photosynthesis", courseId: c.sc2, updated: todayIso(), files: [], notes: "Goal: explain how plants make their own food.\n\n1. Leaves absorb sunlight using chlorophyll\n2. Roots take in water; leaves take in carbon dioxide\n3. Glucose is produced and oxygen is released\n4. Word equation: carbon dioxide + water → glucose + oxygen\n\nHomework: draw and label a leaf showing where photosynthesis happens." },
       { id: uid(), title: 'General Science – Standard 7', courseId: c.sc2, updated: todayIso(), allowDownload: false,
         files: [{ id: 'sample-science7-pdf', name: 'General Science - Standard 7.pdf', type: 'application/pdf', size: 10306369 }],
         notes: "Goal: study the Standard 7 General Science textbook, chapter by chapter.\n\nChapters:\n- 1. The Living World: Adaptations and Classification\n- 2. Plants: Structure and Function\n- 3. Properties of Natural Resources\n- 4. Nutrition in Living Organisms\n- 5. Food Safety\n- 6. Measurement of Physical Quantities\n- 7. Motion, Force and Work\n- 8. Static Electricity\n- 9. Heat\n- 10. Disaster Management\n- 11. Cell Structure and Micro-organisms\n- 12. Muscular and Digestive Systems\n- 13. Changes: Physical and Chemical\n- 14. Elements, Compounds and Mixtures\n- 15. Materials we Use\n- 16. Natural Resources\n- 17. Effects of Light\n- 18. Sound: Production of Sound\n- 19. Properties of a Magnetic Field\n- 20. In the World of Stars\n\nHomework: read chapter 1 and complete the Exercise on page 9." },
@@ -106,6 +113,18 @@ let db;
 try { db = JSON.parse(localStorage.getItem(KEY)); } catch { db = null; }
 if (!db || !db.courses) { db = seed(); }
 if (!db.materials) db.materials = [];
+/* Add the built-in sample lessons to saved data once (only to courses with the same name; never replaces anything) */
+(function addSampleLessons() {
+  if (db.sampleLessonsV1 || !db.courses || !db.courses.length) return;
+  const sample = seed(); let n = 0;
+  sample.materials.forEach(m => {
+    const sc = sample.courses.find(c => c.id === m.courseId), mine = sc && db.courses.find(c => c.title === sc.title);
+    if (!mine || db.materials.some(x => x.title === m.title)) return;
+    db.materials.push({ ...m, id: uid(), courseId: mine.id }); n++;
+  });
+  db.sampleLessonsV1 = true;
+  try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { /* ignore */ }
+})();
 (function migrateSampleNames() {
   const OLD = {
     'liam@example.com': ['Liam Carter', 'Ahmed Mahmoud', '01001234567', 'ahmed@example.com', 'Mahmoud Abdelrahman'],
@@ -400,6 +419,7 @@ function lessonRow(x) {
       ${x.status === 'scheduled' ? `<button class="mini" title="Send invite (WhatsApp / copy link)" data-act="share" data-id="${x.id}"><i class="bi bi-whatsapp"></i></button>` : ''}
       ${x.status === 'scheduled' ? `<button class="mini" title="Mark attendance & complete" data-act="attend" data-id="${x.id}"><i class="bi bi-check2-circle"></i></button>` : ''}
       <button class="mini" title="Edit" data-act="edit-session" data-id="${x.id}"><i class="bi bi-pencil"></i></button>
+      <button class="mini mini-del" title="Delete lesson" data-act="del-session" data-id="${x.id}"><i class="bi bi-trash"></i></button>
     </div></div>`;
 }
 
@@ -431,7 +451,7 @@ views.students = () => {
     <td>${cs.map(c => `<span class="pill bg-${c.color} me-1">${esc(cname(c))}</span>`).join('') || '<span class="text-muted">—</span>'}</td>
     <td class="small">${esc(s.phone)}<br>${esc(s.email)}</td>
     <td>${payBadge(s.id)}</td>
-    <td class="text-end"><button class="mini" title="Edit" data-act="edit-student" data-id="${s.id}"><i class="bi bi-pencil"></i></button></td></tr>`; }).join('')}
+    <td class="text-end"><span class="d-inline-flex gap-1"><button class="mini" title="Edit" data-act="edit-student" data-id="${s.id}"><i class="bi bi-pencil"></i></button><button class="mini mini-del" title="Delete student" data-act="del-student" data-id="${s.id}"><i class="bi bi-trash"></i></button></span></td></tr>`; }).join('')}
   </tbody></table></div>` : '<div class="empty"><i class="bi bi-people"></i>No students found.</div>'}`;
 };
 
@@ -476,7 +496,7 @@ views.payments = () => {
   <div class="section-label"><span>Payment history</span></div>
   ${pays.length ? `<div class="tcard"><table class="table"><thead><tr><th>Date</th><th>Student</th><th>Method</th><th>Note</th><th>Amount</th><th></th></tr></thead><tbody>
   ${pays.map(p => `<tr><td>${fmtDate(p.date)}</td><td>${esc(student(p.studentId)?.name || 'Deleted student')}</td><td>${esc(p.method)}</td><td class="text-muted">${esc(p.note)}</td><td><b>${money(p.amount)}</b></td>
-  <td class="text-end"><button class="mini" data-act="edit-payment" data-id="${p.id}"><i class="bi bi-pencil"></i></button></td></tr>`).join('')}</tbody></table></div>` : '<div class="empty"><i class="bi bi-wallet2"></i>No payments recorded yet.</div>'}`;
+  <td class="text-end"><span class="d-inline-flex gap-1"><button class="mini" title="Edit" data-act="edit-payment" data-id="${p.id}"><i class="bi bi-pencil"></i></button><button class="mini mini-del" title="Delete payment" data-act="del-payment" data-id="${p.id}"><i class="bi bi-trash"></i></button></span></td></tr>`).join('')}</tbody></table></div>` : '<div class="empty"><i class="bi bi-wallet2"></i>No payments recorded yet.</div>'}`;
 };
 
 views.library = () => {
@@ -732,6 +752,30 @@ function deleteLesson(id) {
   m.files.forEach(f => idb.del(f.id).catch(() => {}));
   db.materials = db.materials.filter(x => x.id !== id);
   save(); render(); toast('Lesson deleted');
+}
+
+function deleteSession(id) {
+  const x = db.sessions.find(v => v.id === id); if (!x) return;
+  if (!confirm('Delete this scheduled session on ' + fmtDate(x.date) + ' at ' + fmtTime(x.time) + '? This cannot be undone.')) return;
+  db.sessions = db.sessions.filter(v => v.id !== id); save(); render(); toast('Deleted');
+}
+function deletePayment(id) {
+  const p = db.payments.find(v => v.id === id); if (!p) return;
+  if (!confirm('Delete this payment of ' + money(p.amount) + '? The student balance will be recalculated. This cannot be undone.')) return;
+  db.payments = db.payments.filter(v => v.id !== id); save(); render(); toast('Deleted');
+}
+
+function deleteStudent(id) {
+  const st = student(id); if (!st) return;
+  const np = db.payments.filter(p => p.studentId === id).length;
+  if (!confirm('Delete the student "' + st.name + '"' + (np ? ' and ' + np + ' recorded payment' + (np === 1 ? '' : 's') : '') + '? They are removed from all courses. This cannot be undone.')) return;
+  db.students = db.students.filter(x => x.id !== id);
+  db.courses.forEach(c => { c.students = c.students.filter(x => x !== id); });
+  db.sessions.forEach(x => { if (x.attendance) delete x.attendance[id]; });
+  db.payments = db.payments.filter(p => p.studentId !== id);
+  db.reports = (db.reports || []).filter(r => r.studentId !== id);
+  if (ui.sGroup !== 'all' && !course(ui.sGroup)) ui.sGroup = 'all';
+  save(); render(); toast('Student deleted');
 }
 
 function deleteCourse(id) {
@@ -1223,6 +1267,9 @@ document.addEventListener('click', e => {
     case 'add-course': courseForm(); break;
     case 'edit-course': courseForm(d.id); break;
     case 'del-course': deleteCourse(d.id); break;
+    case 'del-student': deleteStudent(d.id); break;
+    case 'del-session': deleteSession(d.id); break;
+    case 'del-payment': deletePayment(d.id); break;
     case 'add-student': studentForm(); break;
     case 'edit-student': studentForm(d.id); break;
     case 'add-session': sessionForm(null, d.date); break;
@@ -1306,7 +1353,7 @@ async function finalizeSeed() {
 /* Built-in demo teacher login. It works on any device and opens a separate demo workspace (own sample data and files),
    so it can never open a real teacher's data. Remove this before going live. */
 const DEMO_LOGIN = { email: 'test@manara.com', password: '123456' };
-const DEMO_TEACHER_NAME = 'Israa Gamal', DEMO_VERSION = 4;
+const DEMO_TEACHER_NAME = 'Israa Gamal', DEMO_VERSION = 5;
 const auth = { role: 'teacher', mode: null, fails: 0, lockUntil: 0 };
 const authSetup = () => auth.role === 'teacher' && !db.teacher.passHash && auth.mode !== 'login';
 function showAuth() {

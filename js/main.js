@@ -170,17 +170,38 @@ function fieldHtml(f) {
 }
 
 /** Replaces native <select class="form-select"> with a styled dropdown (native select stays hidden as the value holder). */
+function floatify(root) {
+  if (!root || root.nodeType !== 1) return;
+  const found = [...root.querySelectorAll('label.form-label + input.form-control, label.form-label + textarea.form-control')];
+  if (root.matches && root.matches('label.form-label + input.form-control, label.form-label + textarea.form-control')) found.unshift(root);
+  found.forEach(inp => {
+    const lab = inp.previousElementSibling;
+    if (inp.closest('.form-floating') || !lab || lab.tagName !== 'LABEL' || /^(checkbox|radio|file|hidden|range)$/.test(inp.type)) return;
+    const spacing = (lab.className.match(/\bm[tb]-\d\b/g) || []).join(' ');
+    const wrap = document.createElement('div');
+    wrap.className = ('form-floating ' + spacing + (/^(date|time)$/.test(inp.type) ? ' is-static' : '')).trim();
+    lab.parentNode.insertBefore(wrap, lab);
+    wrap.appendChild(inp); wrap.appendChild(lab); lab.className = '';
+    inp.setAttribute('placeholder', ' ');
+    if (inp.tagName === 'TEXTAREA') inp.style.height = Math.max(96, (Number(inp.rows) || 3) * 26 + 40) + 'px';
+  });
+}
+new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(floatify))).observe(document.body, { childList: true, subtree: true });
+floatify(document.body);
+
 function enhanceSelects(root) {
   $$('select.form-select', root).forEach(sel => {
     sel.hidden = true;
     const wrap = document.createElement('div');
     wrap.className = 'cselect';
     const label = () => sel.options[sel.selectedIndex]?.textContent || '';
-    wrap.innerHTML = `<button type="button" class="cs-btn" aria-haspopup="listbox" aria-expanded="false"><span></span><i class="bi bi-chevron-down"></i></button><ul class="cs-menu" role="listbox"></ul>`;
+    const lab = sel.previousElementSibling && sel.previousElementSibling.tagName === 'LABEL' ? sel.previousElementSibling : null, labText = lab ? lab.textContent : '';
+    if (lab) lab.remove();
+    wrap.innerHTML = `<button type="button" class="cs-btn${lab ? '' : ' nolab'}" aria-haspopup="listbox" aria-expanded="false">${lab ? '<span class="cs-lab">' + esc(labText) + '</span>' : ''}<span class="cs-val"></span><i class="bi bi-chevron-down"></i></button><ul class="cs-menu" role="listbox"></ul>`;
     sel.after(wrap);
     const btn = $('.cs-btn', wrap), menu = $('.cs-menu', wrap);
     const sync = () => {
-      $('span', btn).textContent = label();
+      $('.cs-val', btn).textContent = label();
       menu.innerHTML = [...sel.options].map((o, i) => `<li role="option" data-i="${i}" class="${i === sel.selectedIndex ? 'sel' : ''}">${esc(o.textContent)}${i === sel.selectedIndex ? '<i class="bi bi-check2"></i>' : ''}</li>`).join('');
     };
     const close = () => { wrap.classList.remove('open', 'dropup'); btn.setAttribute('aria-expanded', 'false'); };
@@ -1203,13 +1224,14 @@ async function finalizeSeed() {
   if (changed) save();
 }
 
-const auth = { role: 'teacher', fails: 0, lockUntil: 0 };
+const auth = { role: 'teacher', mode: null, fails: 0, lockUntil: 0 };
+const authSetup = () => auth.role === 'teacher' && !db.teacher.passHash && auth.mode !== 'login';
 function showAuth() {
   document.body.classList.add('logged-out'); document.body.classList.remove('role-student');
   $('#auth').hidden = false; drawAuth();
 }
 function drawAuth() {
-  const setup = auth.role === 'teacher' && !db.teacher.passHash;
+  const setup = authSetup();
   $$('#authTabs button').forEach(b => b.classList.toggle('on', b.dataset.role === auth.role));
   $('#authTabs').hidden = setup;
   $('#authTitle').textContent = setup ? 'Create your account' : auth.role === 'teacher' ? 'Teacher login' : 'Student login';
@@ -1225,15 +1247,19 @@ function drawAuth() {
   $('#authFields').insertAdjacentHTML('beforeend', '<label class="form-check small mb-3"><input type="checkbox" class="form-check-input" id="showPw"> <span>Show password</span></label>');
   $('#showPw').onchange = e => $$('#authFields input[type="password"], #authFields input[data-pw]').forEach(i => { i.type = e.target.checked ? 'text' : 'password'; i.dataset.pw = '1'; });
   $('#authBtn').textContent = setup ? 'Create account' : 'Log in';
+  const row = $('#authSwitchRow'), noAccount = auth.role === 'teacher' && !db.teacher.passHash;
+  row.hidden = !noAccount;
+  row.innerHTML = noAccount ? (setup ? '<span>Already have an account?</span> <button type="button" class="auth-link" id="authSwitch">Log in</button>' : '<span>New here?</span> <button type="button" class="auth-link" id="authSwitch">Create account</button>') : '';
   $('#authErr').hidden = true;
 }
 $$('#authTabs button').forEach(b => b.onclick = () => { auth.role = b.dataset.role; drawAuth(); });
+$('#authSwitchRow').onclick = e => { if (e.target.closest('#authSwitch')) { auth.mode = authSetup() ? 'login' : 'register'; drawAuth(); } };
 
 $('#authForm').onsubmit = async e => {
   e.preventDefault();
   const f = e.target, err = m => { $('#authErr').textContent = m; $('#authErr').hidden = false; };
   if (Date.now() < auth.lockUntil) return err(`Too many attempts. Try again in ${Math.ceil((auth.lockUntil - Date.now()) / 1000)} seconds.`);
-  const setup = auth.role === 'teacher' && !db.teacher.passHash;
+  const setup = authSetup();
   const pw = f.elements.pw.value;
   if (setup) {
     const email = f.elements.email.value.trim();
@@ -1244,6 +1270,7 @@ $('#authForm').onsubmit = async e => {
     db.teacher.salt = newSalt(); db.teacher.passHash = await hashPw(pw, db.teacher.salt);
     save(); return signIn({ role: 'teacher' });
   }
+  if (auth.role === 'teacher' && !db.teacher.passHash) return err('No account found on this device yet. Please create one first.');
   let rec, ok = false;
   if (auth.role === 'teacher') { rec = f.elements.email.value.trim().toLowerCase() === (db.teacher.email || '').toLowerCase() ? db.teacher : null; }
   else { const u = f.elements.user.value.trim().toLowerCase(); rec = db.students.find(s => s.username && s.username.toLowerCase() === u && s.passHash); }

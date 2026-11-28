@@ -29,7 +29,7 @@
     'Password': 'كلمة المرور', 'Show password': 'إظهار كلمة المرور', 'Log in': 'تسجيل الدخول', 'Username': 'اسم المستخدم',
     'Wrong username or password.': 'اسم المستخدم أو كلمة المرور غير صحيحة.', 'Wrong email or password.': 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
     'Create your account': 'أنشئ حسابك', 'First time here. Choose a password to protect your teaching data.': 'أول مرة هنا. اختر كلمة مرور لحماية بيانات تدريسك.',
-    'Your name': 'اسمك', 'Email (your login)': 'البريد الإلكتروني (للدخول)', 'Password (min. 6 characters)': 'كلمة المرور (6 أحرف على الأقل)', 'Repeat password': 'أعد كتابة كلمة المرور', 'Create account': 'إنشاء الحساب',
+    'Your name': 'اسمك', 'Email (your login)': 'البريد الإلكتروني (للدخول)', 'Password (min. 6 characters)': 'كلمة المرور (6 أحرف على الأقل)', 'Repeat password': 'أعد كتابة كلمة المرور', 'Create account': 'إنشاء حساب',
     'Please enter your name and email.': 'من فضلك أدخل اسمك وبريدك الإلكتروني.', 'Password must be at least 6 characters.': 'يجب أن تتكون كلمة المرور من 6 أحرف على الأقل.',
     'The two passwords do not match.': 'كلمتا المرور غير متطابقتين.', 'Too many attempts. Please wait 30 seconds.': 'محاولات كثيرة. انتظر 30 ثانية.',
 
@@ -69,6 +69,7 @@
 
     /* students */
     'Group': 'المجموعة', 'All grades': 'كل الصفوف', 'All groups': 'كل المجموعات', 'Clear filters': 'مسح الفلاتر', 'Group name (optional, e.g. Group A)': 'اسم المجموعة (اختياري، مثل: مجموعة أ)', 'Showing': 'عرض', 'students': 'طلاب',
+    'Already have an account?': 'لديك حساب بالفعل؟', 'New here?': 'جديد هنا؟', 'No account found on this device yet. Please create one first.': 'لا يوجد حساب على هذا الجهاز بعد. أنشئ حسابًا أولًا.',
     'Add student': 'إضافة طالب', 'Edit student': 'تعديل الطالب', 'Contact': 'التواصل', 'Balance': 'الرصيد', 'Search students': 'ابحث عن طالب', 'No students found.': 'لا يوجد طلاب.',
     'Parent / guardian': 'ولي الأمر', 'Student login username': 'اسم مستخدم دخول الطالب', 'Login password': 'كلمة مرور الدخول', 'New password (empty = keep)': 'كلمة مرور جديدة (اتركها فارغة للإبقاء على الحالية)',
     'Leave': 'اترك', 'Previous balance': 'الرصيد السابق', 'empty for a new student. Fill it if they already owe money from before you started using Manara. Monthly lesson fees are added automatically after each attended month.': 'فارغًا للطالب الجديد. املأه إذا كان عليه مبلغ من قبل أن تبدأ باستخدام Manara. تُضاف رسوم الدروس الشهرية تلقائيًا بعد كل شهر يحضره.',

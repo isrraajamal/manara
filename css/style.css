@@ -929,3 +929,48 @@ html[dir="rtl"] .tl2-row.reveal{transform:translateX(24px)}
 /* "More" tab: only one set of dots, also when active */
 .sidebar .more-btn .on,.sidebar .more-btn.active .on{display:none !important}
 .sidebar .more-btn.active i:not(.on){display:block !important}
+
+/* Login <-> create-account switch */
+.auth-switch{text-align:center;font-size:14px;color:var(--muted);margin:16px 0 0}
+.auth-switch[hidden]{display:none}
+.auth-link{border:0;background:none;padding:0;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:3px;font-size:14px}
+.auth-link:hover{color:var(--lilac-d)}
+
+/* ===== Floating labels ===== */
+.form-floating{position:relative}
+.form-floating>.form-control{height:58px;min-height:58px;padding:26px 16px 8px;line-height:1.2;border-radius:16px}
+.form-floating>textarea.form-control{padding-top:30px;min-height:96px}
+.form-floating>label{padding:17px 16px;font-size:15px;color:var(--muted);height:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;transition:opacity .15s ease,transform .15s ease}
+.form-floating>.form-control::placeholder{color:transparent}
+.form-floating>.form-control:focus~label,
+.form-floating>.form-control:not(:placeholder-shown)~label,
+.form-floating.is-static>label{opacity:.75;transform:scale(.8) translateY(-.6rem) translateX(.15rem)}
+html[dir="rtl"] .form-floating>.form-control:focus~label,
+html[dir="rtl"] .form-floating>.form-control:not(:placeholder-shown)~label,
+html[dir="rtl"] .form-floating.is-static>label{transform:scale(.8) translateY(-.6rem) translateX(-.15rem)}
+.form-floating>.form-control:focus{box-shadow:0 0 0 2px var(--lilac-d)}
+.form-floating>.form-control.is-invalid{box-shadow:0 0 0 2px var(--pink-d)}
+.auth-box .form-floating>.form-control{padding:26px 18px 8px}
+.auth-box .form-floating>label{padding-inline:18px}
+
+/* custom dropdown with the same floating label */
+.cs-btn{position:relative;min-height:58px;padding:26px 16px 8px}
+.cs-btn.nolab{min-height:0;padding:11px 16px}
+.cs-btn .cs-lab{position:absolute;top:9px;inset-inline-start:16px;font-size:12px;line-height:1;color:var(--muted);opacity:.85;pointer-events:none}
+.cs-btn .cs-val{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.modal-body{padding-top:14px}
+
+/* ===== iPhone / Safari: no surprise blue ===== */
+:root{color-scheme:light;accent-color:var(--ink)}
+html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+button,[role="button"],summary,select,input,textarea{color:inherit;-webkit-text-fill-color:currentColor}
+input::placeholder,textarea::placeholder{-webkit-text-fill-color:initial}
+input[type="date"],input[type="time"]{color:var(--ink);-webkit-text-fill-color:var(--ink);min-height:1.2em}
+a{color:inherit;text-decoration-color:currentColor}
+.form-text a,.alert a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+a:hover{color:inherit}
+/* numbers / dates / emails that iOS auto-links */
+a[x-apple-data-detectors],a[href^="tel"],a[href^="sms"],a[href^="x-apple"]{color:inherit !important;text-decoration:none !important;font:inherit !important}
+::selection{background:var(--lilac)}
+.form-check-input:checked{background-color:var(--ink);border-color:var(--ink)}
+.form-check-input:focus{box-shadow:none;border-color:var(--ink)}

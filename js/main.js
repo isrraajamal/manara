@@ -42,10 +42,7 @@ async function ensureSampleFiles() {
       if (await idb.get(f.id)) continue;
       if (f.id === 'sample-science7-pdf') {
         try { const r = await fetch('assets/703020012.pdf'); if (r.ok) { await idb.put(f.id, new Blob([await r.arrayBuffer()], { type: 'application/pdf' })); continue; } } catch { /* opened from a file:// folder: use the local script below */ }
-        if (!window.SAMPLE_SCI7_B64) await new Promise(r => { const sc = document.createElement('script'); sc.src = 'js/sample-science7.js'; sc.onload = sc.onerror = r; document.head.appendChild(sc); });
-        if (!window.SAMPLE_SCI7_B64) continue;
-        const bin7 = atob(window.SAMPLE_SCI7_B64), a7 = new Uint8Array(bin7.length); for (let i = 0; i < bin7.length; i++) a7[i] = bin7.charCodeAt(i);
-        await idb.put(f.id, new Blob([a7], { type: 'application/pdf' })); continue;
+        continue; /* PDF not reachable (opened without a web server): lesson shows a friendly message */
       }
       const bin = atob(window.SAMPLE_PDF_B64), arr = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);

@@ -16,7 +16,3 @@ manara-backup-*.json
 node_modules/
 dist/
 
-# copyrighted textbook (not for the public repo)
-assets/samples/general-science-std7.pdf
-js/sample-science7.js
-assets/703020012.pdf

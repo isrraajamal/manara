@@ -974,6 +974,11 @@ async function buildPdfStage(it) {
     else { try { el._task?.cancel(); } catch { /* ignore */ } el.firstChild.width = 0; delete el.dataset.r; }
   }), { root: sc, rootMargin: '800px 0px' });
   layoutPages();
+  let y1 = 0;
+  const backToNotes = () => pr.pv && pr.i === pr.pv.first && pr.items[pr.pv.first - 1] && pr.items[pr.pv.first - 1].kind === 'notes' && sc.scrollTop <= 2;
+  sc.addEventListener('wheel', e => { if (e.deltaY < 0 && backToNotes()) flowTo(pr.pv.first - 1, true); }, { passive: true });
+  sc.addEventListener('touchstart', e => { y1 = e.touches[0].clientY; }, { passive: true });
+  sc.addEventListener('touchmove', e => { if (e.touches[0].clientY - y1 > 45 && backToNotes()) { y1 = -1e9; flowTo(pr.pv.first - 1, true); } }, { passive: true });
   sc.onscroll = () => {
     if (pr.raf) return;
     pr.raf = requestAnimationFrame(() => {
@@ -1054,6 +1059,19 @@ function renderNotes(text, color, title) {
   return '<div class="nt" style="--nc:var(--' + color + '-d);--nb:var(--' + color + ')"><div class="nt-head"><span class="nt-chip"><i class="bi bi-journal-text"></i> Lesson notes</span><h2 class="nt-title" dir="auto">' + esc(title || '') + '</h2></div>' + html + '</div>';
 }
 
+let flowLock = 0;
+function flowTo(i, atEnd) {
+  if (Date.now() < flowLock || i < 0 || i >= pr.items.length) return;
+  flowLock = Date.now() + 700; goTo(i);
+  if (atEnd) setTimeout(() => { const n = $('.pr-stage>.nt'); if (n) n.scrollTop = n.scrollHeight; }, 60);
+}
+function bindNotesFlow(nt) {
+  let y0 = 0;
+  const atBottom = () => nt.scrollTop + nt.clientHeight >= nt.scrollHeight - 3;
+  nt.addEventListener('wheel', e => { if (e.deltaY > 0 && atBottom() && pr.items[pr.i + 1]) flowTo(pr.i + 1); }, { passive: true });
+  nt.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, { passive: true });
+  nt.addEventListener('touchmove', e => { if (y0 - e.touches[0].clientY > 45 && atBottom() && pr.items[pr.i + 1]) { y0 = 1e9; flowTo(pr.i + 1); } }, { passive: true });
+}
 function drawPresenter() {
   const it = pr.items[pr.i], st = $('#prStage'); updateChrome();
   if (it?.kind === 'page') {
@@ -1065,7 +1083,7 @@ function drawPresenter() {
     st.innerHTML = '<div class="pr-msg"><i class="bi bi-folder2-open"></i>This lesson has no notes or files yet.' + (isStudent() ? '' : '<br><button class="btn-pill mt-3" id="prEdit">Add content</button>') + '</div>';
     const eb = $('#prEdit'); if (eb) eb.onclick = () => { const id = pr.m.id; closePresenter(); lessonEditor(id); };
   }
-  else if (it.kind === 'notes') st.innerHTML = renderNotes(it.text, course(pr.m.courseId)?.color || 'lilac', pr.m.title);
+  else if (it.kind === 'notes') { st.innerHTML = renderNotes(it.text, course(pr.m.courseId)?.color || 'lilac', pr.m.title); bindNotesFlow($('.pr-stage>.nt')); }
   else if (it.kind === 'pdf') st.innerHTML = '<iframe class="pr-pdf" src="' + it.url + '#view=FitH" title="' + esc(it.name) + '"></iframe>';
   else if (it.kind === 'img') {
     st.innerHTML = '<div class="pr-img ' + (pr.zoom ? 'zoom' : '') + '"><img src="' + it.url + '" alt="' + esc(it.name) + '" title="Click to zoom"></div>' + pillHtml('img');

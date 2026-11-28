@@ -1224,6 +1224,9 @@ async function finalizeSeed() {
   if (changed) save();
 }
 
+/* Built-in demo teacher login. It only works while no teacher account exists yet (it creates that account),
+   so it can never open a real teacher's data. Remove this before going live. */
+const DEMO_LOGIN = { email: 'test@manara.com', password: '123456' };
 const auth = { role: 'teacher', mode: null, fails: 0, lockUntil: 0 };
 const authSetup = () => auth.role === 'teacher' && !db.teacher.passHash && auth.mode !== 'login';
 function showAuth() {
@@ -1269,6 +1272,10 @@ $('#authForm').onsubmit = async e => {
     db.teacher.name = f.elements.name.value.trim(); db.teacher.email = email;
     db.teacher.salt = newSalt(); db.teacher.passHash = await hashPw(pw, db.teacher.salt);
     save(); return signIn({ role: 'teacher' });
+  }
+  if (auth.role === 'teacher' && !db.teacher.passHash && f.elements.email.value.trim().toLowerCase() === DEMO_LOGIN.email && pw === DEMO_LOGIN.password) {
+    db.teacher.email = DEMO_LOGIN.email; db.teacher.salt = newSalt(); db.teacher.passHash = await hashPw(pw, db.teacher.salt); save();
+    auth.fails = 0; return signIn({ role: 'teacher' });
   }
   if (auth.role === 'teacher' && !db.teacher.passHash) return err('No account found on this device yet. Please create one first.');
   let rec, ok = false;

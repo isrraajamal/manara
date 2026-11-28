@@ -128,6 +128,13 @@ if (!db.materials) db.materials = [];
   db.sampleLessonsV1 = true;
   try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { /* ignore */ }
 })();
+/* One-time: the sample Geometry course (Grade 10, 450/month) used to be green; make it peach. Other courses are untouched. */
+(function geometryColour() {
+  if (db.geoColourV1 || !db.courses) return;
+  db.courses.forEach(c => { if (c.title === 'Geometry' && c.color === 'mint' && Number(c.price) === 450) c.color = 'peach'; });
+  db.geoColourV1 = true;
+  try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { /* ignore */ }
+})();
 (function migrateSampleNames() {
   const OLD = {
     'liam@example.com': ['Liam Carter', 'Ahmed Mahmoud', '01001234567', 'ahmed@example.com', 'Mahmoud Abdelrahman'],

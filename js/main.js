@@ -35,10 +35,10 @@ const idb = (() => {
 function seed() {
   const c = { math: uid(), sci: uid(), eng: uid(), pia: uid() };
   const s = [uid(), uid(), uid(), uid(), uid(), uid()];
-  const st = (id, name, grade, phone, email, parent) => ({ id, name, grade, phone, email, parent, notes: '', ...(name === 'Liam Carter' ? { username: 'liam', demoPw: '1234' } : {}) });
+  const st = (id, name, grade, phone, email, parent) => ({ id, name, grade, phone, email, parent, notes: '', ...(name === 'Ahmed Mahmoud' ? { username: 'ahmed', demoPw: '1234' } : {}) });
   const sess = (course, off, time, dur, status, att) => ({ id: uid(), courseId: course, date: addDays(off), time, duration: dur, location: 'Online (Zoom)', notes: '', status, attendance: att || {} });
   return {
-    teacher: { name: 'Annette Black', email: 'annette@example.com', subject: 'Math', currency: 'EGP', instapay: 'isrraa.gamal', instapayLink: 'https://ipn.eg/S/isrraa.gamal/instapay', vodafone: '' },
+    teacher: { name: 'Mona Adel', email: 'mona@example.com', subject: 'Math', currency: 'EGP', instapay: 'isrraa.gamal', instapayLink: 'https://ipn.eg/S/isrraa.gamal/instapay', vodafone: '' },
     courses: [
       { id: c.math, title: 'Algebra', grade: 'Grade 10', price: 400, color: 'pink', students: [s[0], s[2]] },
       { id: c.sci, title: 'Geometry', grade: 'Grade 8', price: 350, color: 'peach', students: [s[1]] },
@@ -46,12 +46,12 @@ function seed() {
       { id: c.pia, title: 'Basic Math', grade: 'Grade 6', price: 300, color: 'mint', students: [s[5]] }
     ],
     students: [
-      st(s[0], 'Liam Carter', 'Grade 10', '555-0101', 'liam@example.com', 'Mark Carter'),
-      st(s[1], 'Emma Wilson', 'Grade 8', '555-0102', 'emma@example.com', 'Sara Wilson'),
-      st(s[2], 'Noah Davis', 'Grade 11', '555-0103', 'noah@example.com', 'Tom Davis'),
-      st(s[3], 'Olivia Brown', 'Grade 12', '555-0104', 'olivia@example.com', 'Ann Brown'),
-      st(s[4], 'Mia Johnson', 'Adults', '555-0105', 'mia@example.com', ''),
-      st(s[5], 'Lucas Miller', 'Grade 6', '555-0106', 'lucas@example.com', 'Jane Miller')
+      st(s[0], 'Ahmed Mahmoud', 'Grade 10', '01001234567', 'ahmed@example.com', 'Mahmoud Abdelrahman'),
+      st(s[1], 'Mariam El-Sayed', 'Grade 8', '01112345678', 'mariam@example.com', 'Sayed Mostafa'),
+      st(s[2], 'Youssef Ibrahim', 'Grade 11', '01223456789', 'youssef@example.com', 'Ibrahim Fathy'),
+      st(s[3], 'Nourhan Ali', 'Grade 12', '01551234567', 'nourhan@example.com', 'Ali Soliman'),
+      st(s[4], 'Hoda Hassan', 'Adults', '01009876543', 'hoda@example.com', ''),
+      st(s[5], 'Omar Khaled', 'Grade 6', '01234567890', 'omar@example.com', 'Khaled Nabil')
     ],
     sessions: [
       sess(c.math, -35, '16:00', 60, 'done', { [s[0]]: 'p', [s[1]]: 'p', [s[2]]: 'a' }),

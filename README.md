@@ -1,4 +1,4 @@
-# Manara (منارة)
+# Manara
 
 A calm, bilingual (English / العربية) management system for private tutors: students, groups, schedule, lessons library with PDFs and images, attendance and payments, plus a student portal.
 

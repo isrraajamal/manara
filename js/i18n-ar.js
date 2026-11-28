@@ -12,7 +12,7 @@
 
   var D = {
     /* navigation & common */
-    'Manara – Private Tutor Manager': 'منارة – مدير المدرس الخاص',
+    'Manara – Private Tutor Manager': 'Manara – مدير المدرس الخاص',
     'Home': 'الرئيسية', 'Schedule': 'الجدول', 'Courses': 'الكورسات', 'Lessons': 'الدروس', 'Students': 'الطلاب', 'Payments': 'المدفوعات', 'Settings': 'الإعدادات',
     'Main navigation': 'التنقل الرئيسي', 'Your account': 'حسابك', 'Log out': 'تسجيل الخروج', 'Close (Esc)': 'إغلاق (Esc)', 'Close': 'إغلاق',
     'Previous': 'السابق', 'Next': 'التالي', 'Full screen': 'ملء الشاشة', 'Edit lesson': 'تعديل الدرس', 'Delete lesson': 'حذف الدرس',
@@ -23,7 +23,7 @@
     'Teach with': 'درّس', 'confidence': 'بثقة',
     'Lessons, students, schedule and payments, all in one calm place.': 'الدروس والطلاب والجدول والمدفوعات، كلها في مكان واحد هادئ.',
     'Plan every lesson': 'خطّط لكل حصة', 'Track attendance': 'تابع الحضور', 'Materials': 'المواد', 'Explain from PDFs & images': 'اشرح من ملفات PDF والصور', 'Know who has paid': 'اعرف من دفع',
-    'Manara': 'منارة', 'Teacher': 'مدرس', 'Student': 'طالب', 'Teacher login': 'دخول المدرس', 'Student login': 'دخول الطالب', 'Welcome': 'مرحبًا',
+    'Teacher': 'مدرس', 'Student': 'طالب', 'Teacher login': 'دخول المدرس', 'Student login': 'دخول الطالب', 'Welcome': 'مرحبًا',
     'Manage your students, lessons and payments.': 'أدِر طلابك ودروسك ومدفوعاتك.',
     'See your lessons, materials and payments. Use the username and password your teacher gave you.': 'شاهد دروسك ومواردك ومدفوعاتك. استخدم اسم المستخدم وكلمة المرور اللذين أعطاك إياهما مدرّسك.',
     'Password': 'كلمة المرور', 'Show password': 'إظهار كلمة المرور', 'Log in': 'تسجيل الدخول', 'Username': 'اسم المستخدم',
@@ -55,7 +55,7 @@
     'No students are enrolled in this course.': 'لا يوجد طلاب مسجّلون في هذا الكورس.',
     'Send lesson invite': 'إرسال دعوة الحصة', 'Copy message': 'نسخ الرسالة', 'Copy link only': 'نسخ الرابط فقط', 'Send on WhatsApp to': 'إرسال على واتساب إلى', 'No phone number': 'لا يوجد رقم هاتف',
     'Generate meeting link': 'إنشاء رابط اجتماع', 'This lesson has no meeting link yet.': 'ليس لهذه الحصة رابط اجتماع بعد.',
-    'Add your Zoom link in Settings, or let Manara create a free online room for this lesson.': 'أضف رابط Zoom في الإعدادات، أو دع منارة ينشئ غرفة أونلاين مجانية لهذه الحصة.',
+    'Add your Zoom link in Settings, or let Manara create a free online room for this lesson.': 'أضف رابط Zoom في الإعدادات، أو دع Manara ينشئ غرفة أونلاين مجانية لهذه الحصة.',
     'Join the online lesson: ': 'انضم للحصة أونلاين: ',
 
     /* library */
@@ -71,7 +71,7 @@
     'Group': 'المجموعة', 'All grades': 'كل الصفوف', 'All groups': 'كل المجموعات', 'Clear filters': 'مسح الفلاتر', 'Group name (optional, e.g. Group A)': 'اسم المجموعة (اختياري، مثل: مجموعة أ)', 'Showing': 'عرض', 'students': 'طلاب',
     'Add student': 'إضافة طالب', 'Edit student': 'تعديل الطالب', 'Contact': 'التواصل', 'Balance': 'الرصيد', 'Search students': 'ابحث عن طالب', 'No students found.': 'لا يوجد طلاب.',
     'Parent / guardian': 'ولي الأمر', 'Student login username': 'اسم مستخدم دخول الطالب', 'Login password': 'كلمة مرور الدخول', 'New password (empty = keep)': 'كلمة مرور جديدة (اتركها فارغة للإبقاء على الحالية)',
-    'Leave': 'اترك', 'Previous balance': 'الرصيد السابق', 'empty for a new student. Fill it if they already owe money from before you started using Manara. Monthly lesson fees are added automatically after each attended month.': 'فارغًا للطالب الجديد. املأه إذا كان عليه مبلغ من قبل أن تبدأ باستخدام منارة. تُضاف رسوم الدروس الشهرية تلقائيًا بعد كل شهر يحضره.',
+    'Leave': 'اترك', 'Previous balance': 'الرصيد السابق', 'empty for a new student. Fill it if they already owe money from before you started using Manara. Monthly lesson fees are added automatically after each attended month.': 'فارغًا للطالب الجديد. املأه إذا كان عليه مبلغ من قبل أن تبدأ باستخدام Manara. تُضاف رسوم الدروس الشهرية تلقائيًا بعد كل شهر يحضره.',
     'Lesson fees are added automatically for every month the student attends. Record payments from the Payments page.': 'تُضاف رسوم الدروس تلقائيًا عن كل شهر يحضره الطالب. سجّل المدفوعات من صفحة المدفوعات.',
     'Paid in full': 'مدفوع بالكامل', 'No charges yet': 'لا رسوم بعد', 'Paid so far': 'المدفوع حتى الآن', 'Still owed': 'المتبقي', 'Charged': 'المحتسب',
     'Paid': 'مدفوع', 'Partial': 'جزئي', 'Unpaid': 'غير مدفوع',
@@ -85,7 +85,7 @@
 
     /* settings */
     'Profile': 'الملف الشخصي', 'Full name': 'الاسم الكامل', 'Your subject (specialty)': 'مادتك (تخصصك)', 'e.g. Math, English, Physics': 'مثال: رياضيات، إنجليزي، فيزياء', 'Your Zoom meeting link': 'رابط اجتماع Zoom الخاص بك',
-    'Optional. If you leave it empty, Manara creates a free private online room for every lesson (no account needed, works any time). If you fill it, that Zoom link is used instead.': 'اختياري. إذا تركته فارغًا ينشئ منارة غرفة أونلاين خاصة ومجانية لكل حصة (بدون حساب، وتعمل في أي وقت). وإذا ملأته يُستخدم رابط Zoom هذا بدلًا منها.',
+    'Optional. If you leave it empty, Manara creates a free private online room for every lesson (no account needed, works any time). If you fill it, that Zoom link is used instead.': 'اختياري. إذا تركته فارغًا ينشئ Manara غرفة أونلاين خاصة ومجانية لكل حصة (بدون حساب، وتعمل في أي وقت). وإذا ملأته يُستخدم رابط Zoom هذا بدلًا منها.',
     'Create meeting links for all upcoming lessons': 'إنشاء روابط اجتماع لكل الحصص القادمة', 'upcoming lessons have a meeting link ✓': 'حصة قادمة لها رابط اجتماع ✓', 'upcoming lessons have a meeting link': 'حصة قادمة لها رابط اجتماع',
     'Copy link': 'نسخ الرابط', 'Phone country code (for WhatsApp)': 'مفتاح الدولة للهاتف (للواتساب)', 'InstaPay username': 'اسم مستخدم إنستا باي', 'InstaPay payment link (optional)': 'رابط الدفع عبر إنستا باي (اختياري)',
     'Create it in the InstaPay app (payment link), so students can open it directly. Shown to your students with your username.': 'أنشئه من تطبيق إنستا باي (رابط الدفع) ليتمكن الطلاب من فتحه مباشرة. يظهر لطلابك مع اسم المستخدم.',

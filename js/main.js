@@ -1218,7 +1218,7 @@ function drawAuth() {
     : 'See your lessons, materials and payments. Use the username and password your teacher gave you.';
   const fld = (name, label, type, extra = '') => `<div class="mb-3"><label class="form-label">${label}</label><input class="form-control" name="${name}" type="${type}" ${extra}></div>`;
   $('#authFields').innerHTML = setup
-    ? fld('name', 'Your name', 'text', `value="${esc(db.teacher.name)}" autocomplete="name"`) + fld('email', 'Email (your login)', 'email', `value="${esc(db.teacher.email)}" autocomplete="username"`) + fld('pw', 'Password (min. 6 characters)', 'password', 'autocomplete="new-password"') + fld('pw2', 'Repeat password', 'password', 'autocomplete="new-password"')
+    ? fld('name', 'Your name', 'text', 'placeholder="Full name" autocomplete="name"') + fld('email', 'Email (your login)', 'email', 'placeholder="name@example.com" autocomplete="username"') + fld('pw', 'Password (min. 6 characters)', 'password', 'autocomplete="new-password"') + fld('pw2', 'Repeat password', 'password', 'autocomplete="new-password"')
     : auth.role === 'teacher'
       ? fld('email', 'Email', 'email', 'autocomplete="username" autofocus') + fld('pw', 'Password', 'password', 'autocomplete="current-password"')
       : fld('user', 'Username', 'text', 'autocomplete="username" autocapitalize="none" autofocus') + fld('pw', 'Password', 'password', 'autocomplete="current-password"');

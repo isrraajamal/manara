@@ -81,7 +81,6 @@
 })();
 
 document.addEventListener('DOMContentLoaded', function () {
-  var lg = document.getElementById('brandLogo'); if (lg && window.I18N.isAr) lg.src = 'assets/logo/manara-logo-ar.svg';
   var b = document.getElementById('langToggle'); if (!b) return;
   b.dataset.lang = window.I18N.isAr ? 'en' : 'ar'; b.textContent = window.I18N.isAr ? 'English' : 'العربية';
 });

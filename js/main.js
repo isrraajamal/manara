@@ -64,7 +64,7 @@ function seed() {
     teacher: { name: 'Mona Adel', email: 'mona@example.com', subject: 'Math', currency: 'EGP', instapay: 'isrraa.gamal', instapayLink: 'https://ipn.eg/S/isrraa.gamal/instapay', vodafone: '' },
     courses: [
       { id: c.math, title: 'Algebra', grade: 'Grade 10', price: 400, color: 'pink', students: [s[0], s[2]] },
-      { id: c.sc2, title: 'Geometry', grade: 'Grade 10', price: 450, color: 'mint', students: [s[0], s[2], s[3]] },
+      { id: c.sc2, title: 'Geometry', grade: 'Grade 10', price: 450, color: 'peach', students: [s[0], s[2], s[3]] },
       { id: c.eng, title: 'Calculus', grade: 'Grade 12', price: 500, color: 'lilac', students: [s[3], s[4]] },
       { id: c.pia, title: 'Basic Math', grade: 'Grade 6', price: 300, color: 'mint', students: [s[5]] }
     ],
@@ -1378,7 +1378,7 @@ async function finalizeSeed() {
 /* Built-in demo teacher login. It works on any device and opens a separate demo workspace (own sample data and files),
    so it can never open a real teacher's data. Remove this before going live. */
 const DEMO_LOGIN = { email: 'test@manara.com', password: '123456' };
-const DEMO_TEACHER_NAME = 'Israa Gamal', DEMO_VERSION = 6;
+const DEMO_TEACHER_NAME = 'Israa Gamal', DEMO_VERSION = 7;
 const auth = { role: 'teacher', mode: null, fails: 0, lockUntil: 0 };
 const authSetup = () => auth.role === 'teacher' && !db.teacher.passHash && auth.mode !== 'login';
 function showAuth() {

@@ -1038,3 +1038,9 @@ html[dir="rtl"] .nt-steps li{padding:10px 10px 10px 18px}
 :root{--sky:#cfe6fa;--sky-d:#7db8ec;--lemon:#fbf0b4;--lemon-d:#e8cf55;--coral:#fbd0c0;--coral-d:#f08a6c;--sage:#d9e8c6;--sage-d:#9bc46f;--mauve:#e6d2ee;--mauve-d:#c08ad8;--aqua:#bfeeee;--aqua-d:#5cc9c9;--sand:#eadcc6;--sand-d:#cfae78;--rose:#f8cfe0;--rose-d:#ec86ad}
 .bg-sky{background:var(--sky)}.bg-lemon{background:var(--lemon)}.bg-coral{background:var(--coral)}.bg-sage{background:var(--sage)}.bg-mauve{background:var(--mauve)}.bg-aqua{background:var(--aqua)}.bg-sand{background:var(--sand)}.bg-rose{background:var(--rose)}
 .swatches{flex-wrap:wrap;gap:10px}
+
+/* Phones: no Bootstrap divider line above the card-style tables */
+@media (max-width:767px){
+  .table>:not(:first-child),.table>tbody{border-top:0 !important}
+  .table{border-collapse:separate;border-color:transparent}
+}

@@ -70,6 +70,7 @@
     /* students */
     'Group': 'المجموعة', 'All grades': 'كل الصفوف', 'All groups': 'كل المجموعات', 'Clear filters': 'مسح الفلاتر', 'Group name (optional, e.g. Group A)': 'اسم المجموعة (اختياري، مثل: مجموعة أ)', 'Showing': 'عرض', 'students': 'طلاب',
     'Already have an account?': 'لديك حساب بالفعل؟', 'New here?': 'جديد هنا؟', 'No account found on this device yet. Please create one first.': 'لا يوجد حساب على هذا الجهاز بعد. أنشئ حسابًا أولًا.',
+    'Demo workspace': 'نسخة تجريبية', 'This browser blocks storage, so the demo workspace cannot be opened.': 'هذا المتصفح يمنع التخزين، لذلك تعذّر فتح النسخة التجريبية.',
     'Add student': 'إضافة طالب', 'Edit student': 'تعديل الطالب', 'Contact': 'التواصل', 'Balance': 'الرصيد', 'Search students': 'ابحث عن طالب', 'No students found.': 'لا يوجد طلاب.',
     'Parent / guardian': 'ولي الأمر', 'Student login username': 'اسم مستخدم دخول الطالب', 'Login password': 'كلمة مرور الدخول', 'New password (empty = keep)': 'كلمة مرور جديدة (اتركها فارغة للإبقاء على الحالية)',
     'Leave': 'اترك', 'Previous balance': 'الرصيد السابق', 'empty for a new student. Fill it if they already owe money from before you started using Manara. Monthly lesson fees are added automatically after each attended month.': 'فارغًا للطالب الجديد. املأه إذا كان عليه مبلغ من قبل أن تبدأ باستخدام Manara. تُضاف رسوم الدروس الشهرية تلقائيًا بعد كل شهر يحضره.',

@@ -975,3 +975,5 @@ a[x-apple-data-detectors],a[href^="tel"],a[href^="sms"],a[href^="x-apple"]{color
 ::selection{background:var(--lilac)}
 .form-check-input:checked{background-color:var(--ink);border-color:var(--ink)}
 .form-check-input:focus{box-shadow:none;border-color:var(--ink)}
+
+.demo-pill{background:var(--mint);font-size:12px}

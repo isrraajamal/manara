@@ -3,7 +3,10 @@
 'use strict';
 
 /* ---------- Constants & helpers ---------- */
-const KEY = 'teachhub.v4'; // v4: grade-based classes
+const SESSION_AT_LOAD = (() => { try { return JSON.parse(sessionStorage.getItem('teachhub.session')); } catch { return null; } })();
+const IS_DEMO = !!(SESSION_AT_LOAD && SESSION_AT_LOAD.demo);          // signed in with the demo account
+const DEMO_KEY = 'teachhub.demo.v1';
+const KEY = IS_DEMO ? DEMO_KEY : 'teachhub.v4'; // v4: grade-based classes
 const COLORS = ['pink', 'peach', 'lilac', 'mint'];
 const GRADES = [...Array.from({ length: 12 }, (_, i) => 'Grade ' + (i + 1)), 'University', 'Adults'];
 const gradeBadge = g => /^Grade d+$/.test(g) ? g.split(' ')[1] : null;
@@ -26,7 +29,7 @@ const initials = n => n.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').
 /* ---------- File storage (IndexedDB: PDFs & images are too big for localStorage) ---------- */
 const idb = (() => {
   let p;
-  const open = () => p || (p = new Promise((res, rej) => { const r = indexedDB.open('teachhub-files', 1); r.onupgradeneeded = () => r.result.createObjectStore('files'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
+  const open = () => p || (p = new Promise((res, rej) => { const r = indexedDB.open(IS_DEMO ? 'teachhub-files-demo' : 'teachhub-files', 1); r.onupgradeneeded = () => r.result.createObjectStore('files'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
   const tx = (mode, fn) => open().then(d => new Promise((res, rej) => { const t = d.transaction('files', mode); const rq = fn(t.objectStore('files')); t.oncomplete = () => res(rq.result); t.onerror = () => rej(t.error); }));
   return { put: (id, b) => tx('readwrite', st => st.put(b, id)), get: id => tx('readonly', st => st.get(id)), del: id => tx('readwrite', st => st.delete(id)), clear: () => tx('readwrite', st => st.clear()) };
 })();
@@ -502,7 +505,7 @@ function renderPanel() {
   const t = db.teacher;
   $('#panel').innerHTML = `
     <div class="panel-top"></div>
-    <div class="profile"><div class="avatar avatar-xl mx-auto c2">${esc(initials(t.name))}</div><h4>${esc(t.name)}</h4><small>${esc(t.subject ? t.subject + ' teacher' : 'Private tutor')}</small></div>
+    <div class="profile"><div class="avatar avatar-xl mx-auto c2">${esc(initials(t.name))}</div><h4>${esc(t.name)}</h4><small>${esc(t.subject ? t.subject + ' teacher' : 'Private tutor')}</small>${IS_DEMO ? '<div class="mt-2"><span class="pill demo-pill">Demo workspace</span></div>' : ''}</div>
     <button class="friends" data-view="students"><i class="bi bi-person-circle fs-5"></i><span><b>${db.students.length}</b> &nbsp;Students</span>${stack(db.students.map(s => s.id))}<i class="bi bi-chevron-right ms-2"></i></button>
     <div class="act"><div class="d-flex justify-content-between"><small>Teaching hours</small><small class="text-muted">Last 6 months</small></div>
       <div class="big">${Math.round(cur * 10) / 10}h <span class="pill">${cur >= 8 ? '👍 Great result!' : cur > 0 ? '💪 Keep going' : 'No lessons yet'}</span></div>
@@ -1224,7 +1227,7 @@ async function finalizeSeed() {
   if (changed) save();
 }
 
-/* Built-in demo teacher login. It only works while no teacher account exists yet (it creates that account),
+/* Built-in demo teacher login. It works on any device and opens a separate demo workspace (own sample data and files),
    so it can never open a real teacher's data. Remove this before going live. */
 const DEMO_LOGIN = { email: 'test@manara.com', password: '123456' };
 const auth = { role: 'teacher', mode: null, fails: 0, lockUntil: 0 };
@@ -1273,9 +1276,15 @@ $('#authForm').onsubmit = async e => {
     db.teacher.salt = newSalt(); db.teacher.passHash = await hashPw(pw, db.teacher.salt);
     save(); return signIn({ role: 'teacher' });
   }
-  if (auth.role === 'teacher' && !db.teacher.passHash && f.elements.email.value.trim().toLowerCase() === DEMO_LOGIN.email && pw === DEMO_LOGIN.password) {
-    db.teacher.email = DEMO_LOGIN.email; db.teacher.salt = newSalt(); db.teacher.passHash = await hashPw(pw, db.teacher.salt); save();
-    auth.fails = 0; return signIn({ role: 'teacher' });
+  if (auth.role === 'teacher' && !IS_DEMO && f.elements.email.value.trim().toLowerCase() === DEMO_LOGIN.email && pw === DEMO_LOGIN.password) {
+    try {
+      if (!localStorage.getItem(DEMO_KEY)) {
+        const d = seed(); d.teacher.email = DEMO_LOGIN.email; d.teacher.salt = newSalt(); d.teacher.passHash = await hashPw(pw, d.teacher.salt);
+        localStorage.setItem(DEMO_KEY, JSON.stringify(d));
+      }
+      sessionStorage.setItem('teachhub.session', JSON.stringify({ role: 'teacher', demo: true }));
+    } catch { return err('This browser blocks storage, so the demo workspace cannot be opened.'); }
+    location.reload(); return;
   }
   if (auth.role === 'teacher' && !db.teacher.passHash) return err('No account found on this device yet. Please create one first.');
   let rec, ok = false;
@@ -1301,7 +1310,9 @@ function enterApp() {
 function logout() {
   if (!$('#presenter').hidden) closePresenter();
   session = null; try { sessionStorage.removeItem('teachhub.session'); } catch { /* ignore */ }
-  modal.hide(); auth.role = 'teacher'; showAuth();
+  modal.hide(); auth.role = 'teacher';
+  if (IS_DEMO) { location.reload(); return; }
+  showAuth();
 }
 
 /* ---------- Change password (teacher + student) ---------- */

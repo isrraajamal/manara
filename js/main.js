@@ -34,21 +34,24 @@ const idb = (() => {
   return { put: (id, b) => tx('readwrite', st => st.put(b, id)), get: id => tx('readonly', st => st.get(id)), del: id => tx('readwrite', st => st.delete(id)), clear: () => tx('readwrite', st => st.clear()) };
 })();
 
-async function ensureSampleFiles() {
-  if (!window.SAMPLE_PDF_B64 || typeof db === 'undefined') return;
-  for (const m of db.materials || []) for (const f of m.files || []) {
-    if (f.id !== 'sample-science-pdf' && f.id !== 'sample-science7-pdf') continue;
-    try {
-      if (await idb.get(f.id)) continue;
-      if (f.id === 'sample-science7-pdf') {
-        try { const r = await fetch('assets/703020012.pdf'); if (r.ok) { await idb.put(f.id, new Blob([await r.arrayBuffer()], { type: 'application/pdf' })); continue; } } catch { /* opened from a file:// folder: use the local script below */ }
-        continue; /* PDF not reachable (opened without a web server): lesson shows a friendly message */
-      }
-      const bin = atob(window.SAMPLE_PDF_B64), arr = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-      await idb.put(f.id, new Blob([arr], { type: 'application/pdf' }));
-    } catch { /* storage unavailable */ }
-  }
+/* Heavy things load only when needed (keeps the first page load fast) */
+const loadScript = src => new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
+let pdfJsReady = null;
+function ensurePdfJs() {
+  if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = PDF_WORKER; return Promise.resolve(true); }
+  return pdfJsReady || (pdfJsReady = loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js').then(() => { pdfjsLib.GlobalWorkerOptions.workerSrc = PDF_WORKER; return true; }).catch(() => { pdfJsReady = null; return false; }));
+}
+/* Sample lesson files: fetched the first time a lesson is opened, then cached in IndexedDB */
+async function sampleBlob(fid) {
+  try {
+    if (fid === 'sample-science7-pdf') { const r = await fetch('assets/703020012.pdf'); return r.ok ? new Blob([await r.arrayBuffer()], { type: 'application/pdf' }) : null; }
+    if (fid === 'sample-science-pdf') {
+      if (!window.SAMPLE_PDF_B64) await loadScript('js/sample-pdf.js');
+      const bin = atob(window.SAMPLE_PDF_B64), arr = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return new Blob([arr], { type: 'application/pdf' });
+    }
+  } catch { /* offline or opened without a web server */ }
+  return null;
 }
 
 /* ---------- State ---------- */
@@ -61,7 +64,7 @@ function seed() {
     teacher: { name: 'Mona Adel', email: 'mona@example.com', subject: 'Math', currency: 'EGP', instapay: 'isrraa.gamal', instapayLink: 'https://ipn.eg/S/isrraa.gamal/instapay', vodafone: '' },
     courses: [
       { id: c.math, title: 'Algebra', grade: 'Grade 10', price: 400, color: 'pink', students: [s[0], s[2]] },
-      { id: c.sc2, title: 'Science', grade: 'Grade 10', price: 450, color: 'mint', students: [s[0], s[2], s[3]] },
+      { id: c.sc2, title: 'Geometry', grade: 'Grade 10', price: 450, color: 'mint', students: [s[0], s[2], s[3]] },
       { id: c.eng, title: 'Calculus', grade: 'Grade 12', price: 500, color: 'lilac', students: [s[3], s[4]] },
       { id: c.pia, title: 'Basic Math', grade: 'Grade 6', price: 300, color: 'mint', students: [s[5]] }
     ],
@@ -92,12 +95,12 @@ function seed() {
       { id: uid(), title: "Derivatives: the power rule", courseId: c.eng, updated: todayIso(), files: [], notes: "Goal: differentiate polynomial functions quickly.\n\n1. The derivative measures the rate of change\n2. Power rule: d/dx xⁿ = n·xⁿ⁻¹\n3. Differentiate each term separately\n4. A constant has derivative 0\n\nHomework: differentiate 3x⁴ − 2x² + 5x − 7." },
       { id: uid(), title: "Fractions: adding and subtracting", courseId: c.pia, updated: todayIso(), files: [], notes: "Goal: add and subtract fractions with different denominators.\n\n1. Find a common denominator\n2. Rewrite each fraction with it\n3. Add or subtract the numerators\n4. Simplify the answer\n\nHomework: 1/2 + 1/3, 3/4 − 1/6 and 2/5 + 1/10." },
       { id: uid(), title: "Multiplication tables", courseId: c.pia, updated: todayIso(), files: [], notes: "Goal: remember the tables from 2 to 12 with confidence.\n\n- Practise one table a day\n- Use patterns: the 9 times table digits add up to 9\n- Double the 2 times table to get the 4 times table\n- Test yourself with a timer\n\nHomework: write the 7 and 8 times tables from memory." },
-      { id: uid(), title: "Photosynthesis", courseId: c.sc2, updated: todayIso(), files: [], notes: "Goal: explain how plants make their own food.\n\n1. Leaves absorb sunlight using chlorophyll\n2. Roots take in water; leaves take in carbon dioxide\n3. Glucose is produced and oxygen is released\n4. Word equation: carbon dioxide + water → glucose + oxygen\n\nHomework: draw and label a leaf showing where photosynthesis happens." },
+            { id: uid(), title: "Angles and triangles", courseId: c.sc2, updated: todayIso(), files: [], notes: "Goal: find unknown angles in triangles and parallel lines.\n\n1. The angles in a triangle add up to 180°\n2. Angles on a straight line add up to 180°\n3. Vertically opposite angles are equal\n4. Corresponding angles on parallel lines are equal\n\nHomework: find the missing angle in a triangle with angles 52° and 67°, and solve 3 worksheet problems." },
       { id: uid(), title: 'General Science – Standard 7', courseId: c.sc2, updated: todayIso(), allowDownload: false,
         files: [{ id: 'sample-science7-pdf', name: 'General Science - Standard 7.pdf', type: 'application/pdf', size: 10306369 }],
         notes: "Goal: study the Standard 7 General Science textbook, chapter by chapter.\n\nChapters:\n- 1. The Living World: Adaptations and Classification\n- 2. Plants: Structure and Function\n- 3. Properties of Natural Resources\n- 4. Nutrition in Living Organisms\n- 5. Food Safety\n- 6. Measurement of Physical Quantities\n- 7. Motion, Force and Work\n- 8. Static Electricity\n- 9. Heat\n- 10. Disaster Management\n- 11. Cell Structure and Micro-organisms\n- 12. Muscular and Digestive Systems\n- 13. Changes: Physical and Chemical\n- 14. Elements, Compounds and Mixtures\n- 15. Materials we Use\n- 16. Natural Resources\n- 17. Effects of Light\n- 18. Sound: Production of Sound\n- 19. Properties of a Magnetic Field\n- 20. In the World of Stars\n\nHomework: read chapter 1 and complete the Exercise on page 9." },
       { id: uid(), title: 'States of Matter', courseId: c.sc2, updated: todayIso(), allowDownload: true,
-        files: [{ id: 'sample-science-pdf', name: 'States of matter - worksheet.pdf', type: 'application/pdf', size: window.SAMPLE_PDF_B64 ? Math.floor(window.SAMPLE_PDF_B64.length * 0.75) : 113195 }],
+        files: [{ id: 'sample-science-pdf', name: 'States of matter - worksheet.pdf', type: 'application/pdf', size: 113195 }],
         notes: 'Goal: describe the three states of matter using the particle model.\n\n1. Look at the particle diagrams on page 2\n2. Match each state to its particle arrangement\n3. Explain melting, evaporating and condensing\n\nHomework: answer the 4 quick-check questions on page 3.' },
       { id: uid(), title: 'Solving linear equations', courseId: c.math, updated: todayIso(), files: [], notes: 'Goal: solve equations like 3x + 5 = 20.\n\n1. Move the numbers to one side\n2. Divide by the coefficient of x\n3. Check the answer by substituting\n\nHomework: exercises 1-10, page 42.' }
     ],
@@ -860,7 +863,9 @@ async function present(id) {
   if (m.notes.trim()) pr.items.push({ kind: 'notes', name: 'Notes', text: m.notes });
   for (const f of m.files) {
     let blob = null; try { blob = await idb.get(f.id); } catch { /* ignore */ }
+    if (!blob && /^sample-/.test(f.id)) { blob = await sampleBlob(f.id); if (blob) idb.put(f.id, blob).catch(() => {}); }
     if (tok !== pr.tok) return;
+    if (f.type === 'application/pdf') await ensurePdfJs();
     if (!blob) { pr.items.push({ kind: 'missing', name: f.name }); continue; }
     if (f.type === 'application/pdf' && window.pdfjsLib) {
       try {
@@ -1321,7 +1326,7 @@ document.addEventListener('click', e => {
       a.download = `manara-backup-${todayIso()}.json`; a.click(); URL.revokeObjectURL(a.href); toast('Backup file saved'); break;
     }
     case 'export-xls': exportExcel(); break;
-    case 'reset': if (confirm('Replace all data with the demo data?')) { { const keep = db.teacher; db = seed(); db.teacher = keep; } finalizeSeed(); idb.clear().catch(() => {}).then(ensureSampleFiles); save(); render(); toast('Sample data restored'); } break;
+    case 'reset': if (confirm('Replace all data with the demo data?')) { { const keep = db.teacher; db = seed(); db.teacher = keep; } finalizeSeed(); idb.clear().catch(() => {}); save(); render(); toast('Sample data restored'); } break;
     case 'clear': if (confirm('Delete ALL students, courses, lessons and payments?')) { db = { teacher: db.teacher, courses: [], students: [], sessions: [], payments: [], materials: [], reports: [] }; idb.clear().catch(() => {}); save(); render(); toast('All data cleared'); } break;
   }
 });
@@ -1355,7 +1360,7 @@ async function finalizeSeed() {
 /* Built-in demo teacher login. It works on any device and opens a separate demo workspace (own sample data and files),
    so it can never open a real teacher's data. Remove this before going live. */
 const DEMO_LOGIN = { email: 'test@manara.com', password: '123456' };
-const DEMO_TEACHER_NAME = 'Israa Gamal', DEMO_VERSION = 5;
+const DEMO_TEACHER_NAME = 'Israa Gamal', DEMO_VERSION = 6;
 const auth = { role: 'teacher', mode: null, fails: 0, lockUntil: 0 };
 const authSetup = () => auth.role === 'teacher' && !db.teacher.passHash && auth.mode !== 'login';
 function showAuth() {
@@ -1576,7 +1581,6 @@ function renderStudentPanel() {
 /* ---------- Boot ---------- */
 (async () => {
   await finalizeSeed();
-  await ensureSampleFiles();
   if (isStudent() && !(me() && me().passHash)) session = null;
   if (session?.role === 'teacher' && !db.teacher.passHash) session = null;
   const fromHash = location.hash.slice(1), openId = fromHash.startsWith('present/') ? fromHash.slice(8) : null; if (fromHash) ui.view = openId ? 'library' : fromHash;

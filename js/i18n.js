@@ -9,6 +9,7 @@
   var isAr = lang === 'ar';
   document.documentElement.lang = lang;
   document.documentElement.dir = isAr ? 'rtl' : 'ltr';
+  if (isAr) { var fl = document.createElement('link'); fl.rel = 'stylesheet'; fl.href = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap'; document.head.appendChild(fl); }
 
   var I18N = window.I18N = {
     lang: lang,

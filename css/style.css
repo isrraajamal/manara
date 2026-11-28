@@ -934,7 +934,8 @@ html[dir="rtl"] .tl2-row.reveal{transform:translateX(24px)}
 .auth-switch{text-align:center;font-size:14px;color:var(--muted);margin:16px 0 0}
 .auth-switch[hidden]{display:none}
 .auth-link{border:0;background:none;padding:0;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:3px;font-size:14px}
-.auth-link:hover{color:var(--lilac-d)}
+.auth-link{transition:color .15s ease}
+.auth-link:hover,.auth-link:focus-visible{color:#5b52c9}
 
 /* ===== Floating labels ===== */
 .form-floating{position:relative}
